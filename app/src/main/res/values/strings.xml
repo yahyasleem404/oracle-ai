@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">ORACLE</string>
+    <string name="foundation_title">ORACLE</string>
+    <string name="foundation_status">Foundation build</string>
+    <string name="foundation_message">Phase 1 bootstrap is installed. No features are active yet.</string>
+    <string name="foundation_identity">Application identity: com.yahyasleem.oracle</string>
+</resources>
