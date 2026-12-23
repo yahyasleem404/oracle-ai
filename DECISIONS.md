@@ -83,7 +83,7 @@ This file records durable decisions. Proposals and unresolved questions belong i
 
 
 ### D-010 — Graphite-only Phase 1 visual foundation
-- **Status:** Accepted
+- **Status:** Superseded by D-016
 - **Date:** 2026-12-23
 - **Decision:** Phase 1 uses a graphite-only interface with phosphor green and amber as restrained functional accents. No light-theme selector or partial light theme is included.
 - **Rationale and trade-offs:** Prioritize a coherent, polished essential interface. Accessibility remains mandatory through contrast, typography, font scaling, semantic labels, focus states, and non-color status cues. A complete light/high-contrast theme can be considered in a later phase.
@@ -126,3 +126,12 @@ This file records durable decisions. Proposals and unresolved questions belong i
 - **Rationale and trade-offs:** Establishes a stable, project-specific package identity for installation, future distribution, and source organization.
 - **Consequences:** Use `com.yahyasleem.oracle` consistently for the initial Android app namespace and application ID. Do not substitute another package identity during bootstrap.
 - **Approval/evidence:** Explicit project-owner confirmation in the ORACLE command-centre conversation, 2026-12-23.
+
+
+### D-016 — ORACLE green-on-black progressive-disclosure interface
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Decision:** The ORACLE interface uses a clean green-on-black terminal-inspired visual language: deep black surfaces, restrained phosphor-green accents, minimal persistent chrome, and progressive disclosure so secondary options remain hidden until relevant. It should feel like a polished portable personal-computing companion and coding agent, not a generic chatbot or decorative hacker-terminal simulation. Natural-language interaction remains first-class alongside terminal-style commands.
+- **Rationale and trade-offs:** Establishes a distinctive, legible mobile workspace that supports frequent daily use without overwhelming the user. Accessibility, readable contrast, scalable typography, semantic labels, and usable touch targets remain mandatory. Avoid scanlines behind text, fake telemetry, decorative boot sequences, and gratuitous glow/animation.
+- **Consequences:** This decision supersedes D-010's graphite palette direction for the design foundation. Phase 1 remains foundation-only; no AI execution, integrations, or other later-phase capabilities are authorized by this visual decision.
+- **Approval/evidence:** Explicit project-owner direction in the ORACLE command-centre conversation, 2026-12-23.
