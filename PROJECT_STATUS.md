@@ -8,12 +8,12 @@
 
 ## Current state
 
-- **Overall status:** Phase 1 review reconciled; awaiting owner scope approval.
+- **Overall status:** Phase 1 scope approved; repository reconnaissance underway.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** Not granted.
+- **Implementation authorization:** Phase 1 scope approved; reconnaissance only is authorized.
 - **Active implementation branch:** None confirmed.
 - **Active implementation task:** None.
-- **Current blocker:** Project-owner approval of the final Phase 1 scope.
+- **Current blocker:** OpenCode must complete repository reconnaissance; no implementation task is authorized until its baseline report is reviewed.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -36,15 +36,15 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Workstream | Status | Owner |
 |---|---|---|
 | Product and architecture baseline | Documented | ChatGPT |
-| Phase 1 technical blueprint | Reviews reconciled; owner approval pending | ChatGPT |
+| Phase 1 technical blueprint | Reconciled and approved for Phase 1 scope | ChatGPT; project owner |
 | Independent technical review | Hermes report received and reconciled; Claude optional, not a gate | Hermes; ChatGPT |
 | UX recommendation | Meta Muse report received and reconciled | Meta Muse; ChatGPT |
-| Implementation | Not started; not authorized | OpenCode after approval |
+| Repository reconnaissance | In progress; read-only | OpenCode |
 | Physical-device verification | Pending implementation | Project owner |
 
 ## Next action
 
-Review the reconciled Phase 1 blueprint and approve the scope explicitly or request amendments. Claude Free remains optional and is not a blocker.
+OpenCode: complete read-only repository reconnaissance and return a baseline report. Do not create a branch or modify files. ChatGPT reviews the report and prepares the first implementation task for owner confirmation.
 
 ## Update discipline
 
