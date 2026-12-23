@@ -66,7 +66,7 @@ This file records durable decisions. Proposals and unresolved questions belong i
 
 ## Open decisions
 
-- Minimum Android SDK/toolchain and exact application identity must be confirmed by repository reconnaissance before implementation changes.
+- Minimum Android SDK/toolchain must be selected and justified by the implementer during project bootstrap.
 - Physical-device verification target must be recorded by the implementer.
 - Any new consequential architecture, security, or product decision requires owner approval.
 
@@ -117,3 +117,12 @@ This file records durable decisions. Proposals and unresolved questions belong i
 - **Decision:** The project owner approved the reconciled Phase 1 scope in the ORACLE command-centre conversation. The approval authorizes Phase 1 as documented, with work proceeding through bounded tasks and review gates.
 - **Rationale and trade-offs:** Establishes a clear implementation mandate while preserving owner authority over consequential changes, scope expansion, merges, and releases.
 - **Approval/evidence:** Explicit user message: “Approve Phase 1 scope.”
+
+
+### D-015 — Android application identity
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Decision:** Set the Android `applicationId` and Kotlin namespace to `com.yahyasleem.oracle`.
+- **Rationale and trade-offs:** Establishes a stable, project-specific package identity for installation, future distribution, and source organization.
+- **Consequences:** Use `com.yahyasleem.oracle` consistently for the initial Android app namespace and application ID. Do not substitute another package identity during bootstrap.
+- **Approval/evidence:** Explicit project-owner confirmation in the ORACLE command-centre conversation, 2026-12-23.
