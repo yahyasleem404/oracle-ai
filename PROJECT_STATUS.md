@@ -8,12 +8,12 @@
 
 ## Current state
 
-- **Overall status:** Phase 1 implementation underway; Android and design foundations accepted; navigation shell active.
+- **Overall status:** Phase 1 implementation underway; Android foundation, design system, and adaptive navigation are accepted.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-04 four-destination navigation shell assigned to OpenCode.
+- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-05 screen skeletons assigned to OpenCode.
 - **Active implementation branch:** `feature/oracle-phase-1-foundation`.
-- **Active implementation task:** P1-IMPL-04 — four-destination navigation shell and state restoration.
-- **Current blocker:** None. P1-IMPL-03 was visually accepted by the owner; P1-IMPL-04 is active on the existing unmerged feature branch.
+- **Active implementation task:** P1-IMPL-05 — Home, Core, Terminal, and Systems screen skeletons.
+- **Current blocker:** None. P1-IMPL-04 passed implementation review, CI verification, and owner device acceptance. The feature branch remains unmerged.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -29,7 +29,7 @@ Read these in order when beginning substantial work:
 6. [AGENT_HANDOFF.md](AGENT_HANDOFF.md) — current active assignment.
 7. Relevant phase blueprint and research documents.
 
-If documents conflict, do not silently choose. Identify the conflict and ask the technical lead; owner approval governs product and consequential architecture decisions.
+If documents conflict, do not silently choose. Identify the conflict and ask the technical lead; owner approval governs product and consequential architecture/security decisions.
 
 ## Phase 1 status
 
@@ -39,12 +39,19 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Phase 1 technical blueprint | Reconciled and approved for Phase 1 scope | ChatGPT; project owner |
 | Independent technical review | Hermes report received and reconciled; Claude optional, not a gate | Hermes; ChatGPT |
 | UX recommendation | Meta Muse report received and reconciled | Meta Muse; ChatGPT |
-| Repository reconnaissance | Complete; report reviewed. OpenCode inspected an older snapshot, so coordination-file absence claims were corrected against current `main`. | OpenCode; ChatGPT |
-| Physical-device verification | Complete: owner installed and launched the debug APK on an Android phone | Project owner |
+| Repository reconnaissance | Complete | OpenCode; ChatGPT |
+| Android foundation (P1-IMPL-02) | Complete; CI and physical installation/launch verified | OpenCode; project owner |
+| Green-on-black design foundation (P1-IMPL-03) | Complete; CI and visual device review accepted | OpenCode; project owner |
+| Adaptive navigation shell (P1-IMPL-04) | Complete; 15 unit tests pass, CI succeeds, owner reports device test “so far so good” | OpenCode; ChatGPT; project owner |
+| Screen skeletons (P1-IMPL-05) | In progress | OpenCode |
 
 ## Next action
 
-P1-IMPL-02 is complete and physically verified. P1-IMPL-03 is accepted: the owner installed and visually reviewed commit [`df2a8da`](https://github.com/yahyasleem404/oracle-ai/commit/df2a8da3948ded2797737d442674cc4f2b930ef9), including the intentionally tapped technical-details disclosure. CI run [#51390809119](https://github.com/yahyasleem404/oracle-ai/actions/runs/51390809119) passed and uploaded the [debug APK artifact](https://github.com/yahyasleem404/oracle-ai/actions/runs/51390809119/artifacts/17687861005). Next: OpenCode implements P1-IMPL-04, the four-destination adaptive navigation shell, on the same unmerged feature branch. Do not merge without owner approval.
+OpenCode is assigned P1-IMPL-05 on `feature/oracle-phase-1-foundation`, continuing from navigation commit [`b8e28f5`](https://github.com/yahyasleem404/oracle-ai/commit/b8e28f5db1c1ec7c8772f40180730e05930c5701). Implement the four Phase 1 screen layouts according to sections 4–5 of the technical blueprint. Keep the terminal engine, AI connectivity, persistence, integrations, and later-phase capabilities out of scope. Do not merge or release without explicit owner approval.
+
+## Distribution direction
+
+ORACLE is intended to be open-source and distributed through the official F-Droid repository (D-017). Prefer FOSS-compatible dependencies and avoid proprietary tracking. The specific open-source license remains undecided and requires owner approval before public release.
 
 ## Update discipline
 
