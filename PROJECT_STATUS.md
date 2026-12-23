@@ -8,12 +8,12 @@
 
 ## Current state
 
-- **Overall status:** Phase 1 scope approved; repository reconnaissance underway.
+- **Overall status:** Phase 1 scope approved; repository reconnaissance complete; Android foundation not yet implemented.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** Phase 1 scope approved; reconnaissance only is authorized.
+- **Implementation authorization:** Phase 1 scope approved. No implementation task is currently active; the next bounded assignment is pending confirmation of application identity.
 - **Active implementation branch:** None confirmed.
-- **Active implementation task:** None.
-- **Current blocker:** OpenCode must complete repository reconnaissance; no implementation task is authorized until its baseline report is reviewed.
+- **Active implementation task:** None. P1-IMPL-01 is complete.
+- **Current blocker:** Confirm the Android application ID/package identity before generating the initial project. SDK/toolchain versions must be selected and justified during the bootstrap task.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -39,12 +39,12 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Phase 1 technical blueprint | Reconciled and approved for Phase 1 scope | ChatGPT; project owner |
 | Independent technical review | Hermes report received and reconciled; Claude optional, not a gate | Hermes; ChatGPT |
 | UX recommendation | Meta Muse report received and reconciled | Meta Muse; ChatGPT |
-| Repository reconnaissance | In progress; read-only | OpenCode |
+| Repository reconnaissance | Complete; report reviewed. OpenCode inspected an older snapshot, so coordination-file absence claims were corrected against current `main`. | OpenCode; ChatGPT |
 | Physical-device verification | Pending implementation | Project owner |
 
 ## Next action
 
-OpenCode: complete read-only repository reconnaissance and return a baseline report. Do not create a branch or modify files. ChatGPT reviews the report and prepares the first implementation task for owner confirmation.
+P1-IMPL-01 is complete. ChatGPT has reviewed the report and verified the current repository state. Next: confirm the application ID/package identity; then OpenCode receives the bounded Android/Gradle bootstrap assignment.
 
 ## Update discipline
 
