@@ -1,9 +1,22 @@
 <resources>
     <string name="app_name">ORACLE</string>
-    <string name="foundation_brand">PHASE 1 · FOUNDATION</string>
-    <string name="foundation_title">ORACLE</string>
-    <string name="foundation_status">Foundation build</string>
-    <string name="foundation_message">Phase 1 bootstrap and visual foundation are installed. No features are active yet.</string>
-    <string name="foundation_details_title">Technical details</string>
-    <string name="foundation_identity">Application identity: com.yahyasleem.oracle</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_core">Core</string>
+    <string name="nav_terminal">Terminal</string>
+    <string name="nav_systems">Systems</string>
+
+    <string name="placeholder_brand">ORACLE</string>
+    <string name="placeholder_home_status">Navigation ready</string>
+    <string name="placeholder_home_message">The four-destination shell is active. Home overview content is not implemented yet.</string>
+    <string name="placeholder_core_status">No AI provider connected</string>
+    <string name="placeholder_core_message">This will become the conversational workspace. AI connectivity is not implemented yet.</string>
+    <string name="placeholder_terminal_status">No commands yet</string>
+    <string name="placeholder_terminal_message">This will become the local terminal. Command execution is not implemented yet.</string>
+    <string name="placeholder_systems_status">No settings yet</string>
+    <string name="placeholder_systems_message">This will become the systems workspace. Settings and integrations are not implemented yet.</string>
+    <string name="placeholder_footer">PHASE 1 · NAVIGATION SHELL</string>
+
+    <string name="details_title">Technical details</string>
+    <string name="details_identity">Application identity: com.yahyasleem.oracle</string>
 </resources>
