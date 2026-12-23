@@ -90,6 +90,6 @@ The owner retains approval over consequential architecture/security changes, sco
 
 Each agent returns its report to the project owner, who brings it to the ORACLE command-centre conversation. Include the exact document/commit reviewed where possible. Do not report a task as complete merely because an agent was assigned.
 
-## Next handoff gate
+## Current execution gate
 
-Phase 1 scope is already approved. Before P1-IMPL-02, confirm the application ID/package identity. Then issue a bounded bootstrap assignment identifying the current approved blueprint revision, feature branch, allowed files, toolchain-selection constraints, and acceptance evidence. SDK/toolchain choices must be evidence-based and reported before implementation; no consequential scope or security deviation is permitted.
+P1-IMPL-02 has been assigned to OpenCode. The owner-approved application ID and Kotlin namespace are `com.yahyasleem.oracle`. OpenCode may execute only the bounded bootstrap scope above, on `feature/oracle-phase-1-foundation`. SDK/toolchain choices must be stable, mutually compatible, and documented with evidence. Stop and report before any consequential scope, architecture, or security deviation. Do not merge.
