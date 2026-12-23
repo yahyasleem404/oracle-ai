@@ -8,12 +8,12 @@
 
 ## Current state
 
-- **Overall status:** Phase 1 implementation underway; Android foundation, design system, and adaptive navigation are accepted.
+- **Overall status:** Phase 1 implementation underway; Android foundation, design system, adaptive navigation, and screen skeletons are accepted.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-05 screen skeletons pushed by OpenCode and under review.
+- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-05 accepted by the owner; P1-IMPL-06 local terminal engine is the active implementation task.
 - **Active implementation branch:** `feature/oracle-phase-1-foundation`.
-- **Current review task:** P1-IMPL-05 — Home, Core, Terminal, and Systems screen skeletons.
-- **Current blocker:** None. P1-IMPL-04 passed implementation review, CI verification, and owner device acceptance. P1-IMPL-05 is pushed at `e5d3e0dcdec0938ebc678346ad25bbbc46d7dcab`; CI run [#51430508621](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621) passed and artifact [#17705140474](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621/artifacts/17705140474) is available. Code review noted that several JVM guardrail tests exercise standalone helper objects rather than production Compose/NavController behavior. Physical-device review is still required. The feature branch remains unmerged.
+- **Current implementation task:** P1-IMPL-06 — local terminal parser, registry, handlers, and bounded transcript.
+- **Current blocker:** None reported. P1-IMPL-05 is owner-accepted at `e5d3e0dcdec0938ebc678346ad25bbbc46d7dcab`; CI run [#51430508621](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621) passed and artifact [#17705140474](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621/artifacts/17705140474) is available. The owner accepted the disclosed limitation that screen-skeleton JVM tests primarily exercise helper/policy objects rather than production Compose/NavController behavior; retain this as a verification gap for P1-IMPL-07/08. P1-IMPL-06 is now the active assignment. The feature branch remains unmerged.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -43,11 +43,11 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Android foundation (P1-IMPL-02) | Complete; CI and physical installation/launch verified | OpenCode; project owner |
 | Green-on-black design foundation (P1-IMPL-03) | Complete; CI and visual device review accepted | OpenCode; project owner |
 | Adaptive navigation shell (P1-IMPL-04) | Complete; 15 unit tests pass, CI succeeds, owner reports device test “so far so good” | OpenCode; ChatGPT; project owner |
-| Screen skeletons (P1-IMPL-05) | Implementation and CI complete; owner review pending | OpenCode; project owner |
+| Screen skeletons (P1-IMPL-05) | Complete; CI passed and owner accepted on-device | OpenCode; project owner |
 
 ## Next action
 
-Project owner to install the P1-IMPL-05 debug APK and verify Home shortcuts, Core draft retention across ordinary activity recreation, disabled send semantics, Terminal's unavailable state, Systems device facts, font scaling, keyboard/insets, and compact/wide navigation. Review the helper-only JVM test limitation; request focused corrections if needed. Do not merge or release without explicit owner approval.
+OpenCode to implement P1-IMPL-06 on `feature/oracle-phase-1-foundation`: a deliberately narrow, safe local application-command interpreter supporting only `help`, `status`, `about`, and `clear`, with bounded input/transcript, explicit registry/dispatch, typed results, and focused tests. No shell/process execution, arbitrary file access, model-generated command execution, or speculative plugin framework. Do not merge or release without explicit owner approval.
 
 ## Distribution direction
 
