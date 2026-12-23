@@ -294,3 +294,41 @@ The current next milestone is Phase 1 — Foundation. Writing this manual does n
 7. **Project owner:** Install and test the resulting debug APK, report findings, and decide whether the branch may be merged.
 
 Do not ask all agents to independently implement the same phase. ChatGPT coordinates; OpenCode is the single primary implementer; Claude and Hermes review independently; Meta Muse researches experience; Copilot assists in-editor; the owner approves.
+
+## Command-centre operating protocol
+
+The project owner has designated the ORACLE command-centre conversation with ChatGPT as the coordination point. This does not replace GitHub as the durable source of truth.
+
+### Communication flow
+- The owner brings product requests, agent reports, test observations, and decisions to the command centre.
+- ChatGPT converts requests into scoped work, reconciles agent findings, maintains the task board and project status, and prepares owner decision points.
+- Agents return findings through the owner to the command centre unless a repository workflow explicitly provides a shared report location.
+- The owner should not be required to manually reconcile conflicting technical recommendations; ChatGPT presents the evidence, trade-offs, and a clear recommendation.
+
+### Shared project record
+Keep these files current:
+- `PROJECT_STATUS.md` — current milestone, progress, blockers, and next action.
+- `DECISIONS.md` — durable decisions, rationale, status, and open questions.
+- `TASKS.md` — prioritized tasks, ownership, status, and exit conditions.
+- `AGENT_HANDOFF.md` — current active assignment and expected deliverables.
+
+The relevant blueprint, README, research dossier, and implementation plan remain authoritative for their respective subject matter. These coordination files summarize workflow; they do not silently override approved specifications.
+
+### Single-owner execution
+- Only one primary implementation agent may own a given task.
+- Parallel work is allowed for independent research/reviews that do not modify the same files.
+- Every implementation handoff must identify its task ID, approved scope, branch, allowed files, acceptance criteria, and report format.
+- If an agent discovers necessary scope expansion, it pauses and requests a decision instead of implementing the expansion.
+
+### Approval gates
+- Assignment is not authorization.
+- Phase implementation requires explicit project-owner approval of the reconciled phase scope.
+- Dependency/toolchain changes, permission expansion, security-policy changes, scope changes, merges, and releases require the applicable owner approval.
+- No agent merges to `main` or releases independently.
+
+### Status and evidence
+- Update status only from confirmed reports or repository evidence.
+- Every completion report states exact branch/commit, changed files, commands run, actual results, limitations, and review status.
+- A successful build is not equivalent to acceptance; owner/device checks remain required where specified.
+- Claude Free is optional and quota-aware. Its absence must not block progress.
+
