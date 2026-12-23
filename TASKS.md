@@ -4,7 +4,7 @@
 
 Statuses: `QUEUED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`, `CANCELLED`.
 
-## Current milestone — Phase 1 specification readiness
+## Current milestone — Phase 1 implementation
 
 | Priority | ID | Task | Owner | Status | Exit condition |
 |---|---|---|---|---|---|
@@ -12,15 +12,15 @@ Statuses: `QUEUED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`, `CANCELLED`.
 | P0 | P1-UX-01 | Recommend navigation and screen interaction direction | Meta Muse | DONE | UX review received and reconciled |
 | P1 | P1-SEC-01 | Focused second opinion on one high-risk Phase 1 boundary, if quota permits | Claude Free | OPTIONAL / NOT SCHEDULED | May be requested if available; not a gate |
 | P0 | P1-SPEC-02 | Reconcile reviews; resolve contradictions and update blueprint/decision log | ChatGPT | DONE | Reconciled documents committed to main and fetched back for verification |
-| P0 | P1-APPROVAL-01 | Approve final Phase 1 scope | Project owner | BLOCKED | Explicit owner approval recorded in conversation/project record |
+| P0 | P1-APPROVAL-01 | Approve final Phase 1 scope | Project owner | DONE | Explicit approval given in ORACLE command-centre conversation, 2026-12-23 |
 
-## Phase 1 implementation — not yet authorized
+## Phase 1 implementation — authorized, reconnaissance gate active
 
-Do not start these tasks, create an implementation branch, or change application code until P1-APPROVAL-01 is complete.
+Phase 1 scope is approved. Only P1-IMPL-01 repository reconnaissance is active. No implementation code, dependency changes, or feature branch creation is authorized until the reconnaissance report is reviewed and the next bounded task is assigned.
 
 | Priority | ID | Task | Owner | Status | Exit condition |
 |---|---|---|---|---|---|
-| P0 | P1-IMPL-01 | Repository reconnaissance: Gradle, SDK, app identity, existing code, CI | OpenCode | BLOCKED | Written baseline report; no architecture changes |
+| P0 | P1-IMPL-01 | Repository reconnaissance: Gradle, SDK, app identity, existing code, CI | OpenCode | IN PROGRESS | Written baseline report with exact repository evidence; no edits, branches, or architecture changes |
 | P0 | P1-IMPL-02 | Project/build foundation | OpenCode | BLOCKED | Clean debug build and justified dependency setup |
 | P0 | P1-IMPL-03 | Design foundation and app theme | OpenCode | BLOCKED | Reusable tokens/primitives used by actual screens |
 | P0 | P1-IMPL-04 | Four-destination navigation shell and state restoration | OpenCode | BLOCKED | Navigation and restoration tests pass |
