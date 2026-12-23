@@ -8,10 +8,10 @@ Statuses: `QUEUED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`, `CANCELLED`.
 
 | Priority | ID | Task | Owner | Status | Exit condition |
 |---|---|---|---|---|---|
-| P0 | P1-SPEC-01 | Review Phase 1 architecture, build assumptions, and local-first constraints | Hermes | QUEUED | Written findings using blueprint reviewer format |
-| P0 | P1-UX-01 | Recommend navigation and screen interaction direction | Meta Muse | QUEUED | Screen-by-screen recommendations and usability risks |
-| P1 | P1-SEC-01 | Focused second opinion on one high-risk Phase 1 boundary, if quota permits | Claude Free | QUEUED / OPTIONAL | Concise evidence-based findings; not a gate |
-| P0 | P1-SPEC-02 | Reconcile reviews; resolve contradictions and update blueprint/decision log | ChatGPT | QUEUED | Reconciled specification with explicit unresolved owner decisions |
+| P0 | P1-SPEC-01 | Review Phase 1 architecture, build assumptions, and local-first constraints | Hermes | DONE | Written technical review received and reconciled |
+| P0 | P1-UX-01 | Recommend navigation and screen interaction direction | Meta Muse | DONE | UX review received and reconciled |
+| P1 | P1-SEC-01 | Focused second opinion on one high-risk Phase 1 boundary, if quota permits | Claude Free | OPTIONAL / NOT SCHEDULED | May be requested if available; not a gate |
+| P0 | P1-SPEC-02 | Reconcile reviews; resolve contradictions and update blueprint/decision log | ChatGPT | IN PROGRESS | Publish reconciled docs and verify GitHub state |
 | P0 | P1-APPROVAL-01 | Approve final Phase 1 scope | Project owner | BLOCKED | Explicit owner approval recorded in conversation/project record |
 
 ## Phase 1 implementation — not yet authorized
