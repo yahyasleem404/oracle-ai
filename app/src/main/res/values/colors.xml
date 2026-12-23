@@ -1,0 +1,4 @@
+<resources>
+    <!-- Keep in sync with OracleDarkColors.canvas in ui/designsystem/OracleColors.kt -->
+    <color name="oracle_canvas">#070A08</color>
+</resources>
