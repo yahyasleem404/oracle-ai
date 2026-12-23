@@ -1,6 +1,6 @@
 # ORACLE Phase 1 — Technical Blueprint and Acceptance Specification
 
-**Status:** Reconciled draft — awaiting project-owner approval  
+**Status:** Phase 1 scope approved by project owner — 2026-12-23  
 **Phase:** 1 — Foundation and identity  
 **Repository:** `yahyasleem404/oracle-ai`  
 **Prepared by:** ChatGPT, technical lead  
