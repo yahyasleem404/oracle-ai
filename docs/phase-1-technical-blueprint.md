@@ -71,7 +71,7 @@ Do not add Room, Retrofit, an AI SDK, or WorkManager solely in anticipation of l
 Recommended starting structure (adapt names to the actual repository conventions):
 
 ```text
-com.oracle
+com.yahyasleem.oracle
 ├── app
 │   ├── OracleApplication
 │   ├── MainActivity
@@ -365,10 +365,10 @@ Keep each task in focused commits on a dedicated Phase 1 feature branch. Do not 
 - **Terminal:** fixed command registry and deliberately narrow single-command grammar; no shell, process execution, arbitrary dispatch, or speculative plugin framework.
 - **UX:** Home stays sparse and factual; Core supports drafting but not sending; Systems is a truthful subsystem register; no fake telemetry or inert controls.
 
-### Remaining checks before implementation
+### Remaining implementation checks
 
-1. **Minimum Android version and toolchain:** OpenCode must inspect the existing repository and report Gradle wrapper, AGP/Kotlin, min/target SDK, Java toolchain, namespace, and application ID before proposing changes.
-2. **Application identity:** preserve existing package/application ID and display name unless the owner explicitly approves a change.
+1. **Minimum Android version and toolchain:** OpenCode must select stable, mutually compatible Gradle wrapper, AGP/Kotlin, min/target/compile SDK, and Java toolchain versions and document evidence and rationale.
+2. **Application identity:** the owner approved `com.yahyasleem.oracle` as both `applicationId` and Kotlin namespace; display name is `ORACLE`. Preserve these values.
 3. **Physical-device coverage:** identify the available test device/OS in the implementation report; emulator checks do not replace device verification.
 
 Home information density is resolved conservatively: show only real app state and useful local capabilities, with no fabricated activity/telemetry.
@@ -393,4 +393,4 @@ The technical lead will reconcile the reviews and produce a final approved speci
 
 ---
 
-**Current decision:** Reviews have been reconciled into this draft. It remains subject to explicit project-owner approval and does not authorize code changes, dependency upgrades, branch creation, or merging.
+**Current decision:** Phase 1 scope was explicitly approved by the project owner on 2026-12-23. Application ID and Kotlin namespace `com.yahyasleem.oracle` were explicitly approved on 2026-12-23. Implementation proceeds only through bounded assignments; this blueprint does not authorize scope expansion, consequential unapproved changes, or merging.
