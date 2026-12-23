@@ -1,95 +1,91 @@
 # ORACLE — Active Agent Handoff
 
-This file contains the current assignment only. The technical lead replaces the active assignment when work changes. Historical reports and decisions should be linked, not accumulated here.
-
 ## Current assignment
 
-**Assignment ID:** ORACLE-P1-IMPL-02  
-**Milestone:** Phase 1 foundation — Android/Gradle bootstrap  
+**Assignment ID:** ORACLE-P1-IMPL-03  
+**Milestone:** Phase 1 — design foundation  
 **Coordinator:** ChatGPT  
 **Primary agent:** OpenCode  
 **Status:** IN PROGRESS  
 **Branch:** `feature/oracle-phase-1-foundation`  
-**Approved blueprint:** `docs/phase-1-technical-blueprint.md` on `main` (owner-approved scope; current revision)  
-**Authorization:** Phase 1 scope is approved. The project owner has explicitly approved application ID and Kotlin namespace `com.yahyasleem.oracle`. This assignment authorizes only the bounded project/build foundation described below.
+**Base:** Existing P1-IMPL-02 foundation on this branch; preserve all existing work.  
+**Approved identity:** `com.yahyasleem.oracle` / display name `ORACLE`.
 
-### OpenCode — P1-IMPL-02
+### Objective
 
-**Objective:** Create the smallest reliable, reproducible native Android project foundation that can install, launch, build locally through the Gradle wrapper, and produce a debug APK through GitHub Actions.
+Implement ORACLE's reusable visual foundation and apply it to the existing launch screen. Establish the green-on-black, terminal-inspired, minimal interface direction with progressive disclosure. This task is design-system groundwork only, not the four-screen app shell.
 
-**Read first:**
+### Read first
+
 1. `AGENTS.md`
 2. `PROJECT_STATUS.md`
-3. `DECISIONS.md`
+3. `DECISIONS.md` — especially D-016 (which supersedes D-010)
 4. `TASKS.md`
 5. `docs/phase-1-technical-blueprint.md`
 6. `README.md`
 
-**Approved identity — do not change:**
-- Android `applicationId`: `com.yahyasleem.oracle`
-- Kotlin/Gradle Android `namespace`: `com.yahyasleem.oracle`
-- App display name: `ORACLE`
+### Product and visual direction
 
-**Allowed scope:**
-- Create the single-module Kotlin/Jetpack Compose Android application and Gradle wrapper.
-- Select stable, mutually compatible Gradle, Android Gradle Plugin, Kotlin, Compose plugin/BOM, and Android SDK versions. Verify compatibility from authoritative release documentation or plugin metadata; record exact versions and rationale in the report. Do not use preview/canary releases.
-- Select and configure a compatible Java toolchain; prefer the project's documented baseline and avoid unnecessary toolchain complexity.
-- Configure the minimum required dependencies for a launchable Compose + Material 3 app and tests. Do not add dependencies for future features.
-- Create the minimal application class/entry point and a single launchable Activity that displays a plain, truthful ORACLE foundation screen. Do not implement the four destination screens, final visual design, navigation, terminal, AI, persistence, or integrations in this task.
-- Add the minimum unit-test setup and a GitHub Actions workflow that uses the Gradle wrapper, runs available unit tests, assembles the debug APK, and uploads the APK artifact.
-- Add only essential project-level configuration and concise build instructions if needed.
+- ORACLE is a portable personal-computing companion and coding agent, not a generic chatbot.
+- Deep black / near-black surfaces with restrained phosphor-green as the primary accent.
+- Minimal, polished terminal-inspired interface; readable modern typography, with monospaced type used selectively for terminal-like data.
+- Progressive disclosure: keep secondary actions, settings, and advanced options hidden until relevant.
+- Natural-language interaction remains first-class; terminal styling must not make the whole app feel like a shell.
+- Avoid decorative hacker clichés: no scanlines behind text, fake telemetry, simulated boot sequences, glowing orbs, or gratuitous animations.
+- Preserve strong contrast, font scaling, semantic accessibility, visible focus/selected/disabled states, and comfortable touch targets.
+- Do not add a light theme or theme selector in this task.
 
-**Explicitly out of scope:**
-- Design system implementation beyond the minimum theme required to launch Compose.
-- Home/Core/Terminal/Systems feature implementation or navigation.
-- OpenRouter, network calls, Room, DataStore, memory, chat history, skills, Obsidian, other integrations, voice, web search, homelab.
-- Arbitrary shell/process execution, background workers, analytics, remote config, production signing, secrets, or unrelated README/research rewrites.
-- Hilt or any DI framework; Phase 1 uses a small manual dependency container if/when dependencies require one.
-- Any change to the approved application ID, namespace, display name, or Phase 1 scope.
+### Allowed scope
 
-**Branch and change control:**
-- Start from the latest `main`; create only `feature/oracle-phase-1-foundation`.
-- Inspect branch and working tree before editing. Do not overwrite existing work.
-- Keep changes focused. Do not merge, push directly to `main`, or release.
-- Do not commit secrets, local SDK paths, machine-specific configuration, or generated APKs.
-- If a required change falls outside this scope or materially changes architecture/security/product behavior, stop and report the issue before proceeding.
+- Inspect the existing app structure and current theme implementation before editing.
+- Create a small, coherent set of design tokens for colors, typography, spacing, shapes, and relevant component states.
+- Implement reusable Compose theme and primitives only where they have immediate use.
+- Apply the new design foundation to the existing launch/foundation screen so the result is visible and testable.
+- Keep the implementation compatible with the existing Kotlin, Compose, Material 3, Gradle, and SDK versions unless a necessary change is reported and approved first.
+- Add/update focused unit or Compose UI tests for theme/token invariants and visible launch-screen semantics where practical.
+- Update previews if useful.
+- Keep all changes on the existing feature branch.
 
-**Acceptance criteria:**
-1. Gradle wrapper is committed and executable in CI.
-2. `applicationId` and `namespace` are exactly `com.yahyasleem.oracle`; display name is `ORACLE`.
-3. Stable, mutually compatible toolchain/dependency versions are pinned; no preview versions.
-4. A clean checkout can build using the wrapper without relying on local machine configuration.
-5. The app installs and launches to a minimal ORACLE screen on an available emulator or physical device; report the exact test environment.
-6. Unit-test task executes successfully (include at least a minimal meaningful project smoke test where practical).
-7. GitHub Actions runs wrapper-based tests and debug APK assembly and uploads the APK artifact.
-8. No future-phase dependencies/features or forbidden capabilities are introduced.
-9. Report exact branch, commit, changed files, versions, commands, test/build outcomes, CI run/artifact link, manual device/emulator checks, and known limitations.
+### Explicit exclusions
 
-**Required report format:**
-1. Executive summary and completion verdict.
-2. Branch and commit.
-3. Exact toolchain/dependency/SDK versions with compatibility rationale and evidence.
-4. Changed-file list and purpose of each.
-5. Build/test/CI commands and exact outcomes.
-6. APK artifact and workflow run link.
-7. Device/emulator and OS used for launch verification.
+- Do not implement Home/Core/Terminal/Systems screens or navigation; those are later assignments.
+- Do not implement AI/provider connectivity, memory, chat persistence, skills, Obsidian, integrations, background workers, voice, web search, or homelab connectivity.
+- Do not add dependencies unless essential; ask before adding one.
+- Do not add decorative animations, fake data, fake controls, or speculative design-system abstractions.
+- Do not change application ID, namespace, display name, min/target/compile SDK, or toolchain without approval.
+- Do not merge, release, or push to `main`.
+
+### Branch and change control
+
+- Continue from the current `feature/oracle-phase-1-foundation` branch and inspect its HEAD and working tree first.
+- Preserve the existing P1-IMPL-02 implementation and CI workflow.
+- Keep the diff focused on design tokens, theme, reusable primitives, launch-screen application, and relevant tests.
+- If the current code conflicts with D-016 or the blueprint, report the exact conflict before making consequential changes.
+
+### Acceptance criteria
+
+1. A coherent green-on-black design foundation exists as reusable Compose theme/tokens.
+2. The existing launch screen visibly uses the new design direction.
+3. The result is minimal and polished, with no generic Material default appearance left unintentionally.
+4. Typography remains readable; monospaced type is used selectively rather than everywhere.
+5. Accessibility is preserved: contrast, font scaling, semantics, focus/disabled states, and touch targets.
+6. No fake telemetry, fake functionality, scanlines behind text, or gratuitous animation.
+7. No later-phase feature or dependency is introduced.
+8. Existing application identity and build configuration remain unchanged.
+9. Unit tests and debug APK assembly pass locally/CI; workflow continues to upload the artifact.
+10. Report exact branch/commit, changed files, design tokens and rationale, tests/build commands and results, screenshots if available, and known limitations.
+
+### Required report
+
+Return:
+1. Completion verdict.
+2. Branch and exact commit.
+3. Changed files and purpose.
+4. Design token values and typography choices.
+5. Tests/build commands and actual outcomes.
+6. CI run and APK artifact link.
+7. Screenshot or concise device/emulator visual verification, if available.
 8. Deviations, risks, and unresolved issues.
-9. Explicit confirmation that no secrets, production signing material, or out-of-scope features were added.
+9. Explicit confirmation that no out-of-scope capabilities, secrets, or production signing material were added.
 
-Return the report to the project owner in the ORACLE command-centre conversation. Do not merge. Wait for review and the next assignment.
-
-### ChatGPT — technical lead
-
-Review the diff against the approved blueprint and this task boundary. Verify build configuration, dependency choices, workflow behavior, app identity, and test evidence. Update project status and task records only after evidence is supplied. Do not approve or merge on the owner's behalf.
-
-### Project owner — approval gates
-
-The owner retains approval over consequential architecture/security changes, scope expansion, deviations, merges, and releases. This task does not authorize any of those beyond the explicit bootstrap scope above.
-
-## Return protocol
-
-Each agent returns its report to the project owner, who brings it to the ORACLE command-centre conversation. Include the exact document/commit reviewed where possible. Do not report a task as complete merely because an agent was assigned.
-
-## Current execution gate
-
-P1-IMPL-02 has been assigned to OpenCode. The owner-approved application ID and Kotlin namespace are `com.yahyasleem.oracle`. OpenCode may execute only the bounded bootstrap scope above, on `feature/oracle-phase-1-foundation`. SDK/toolchain choices must be stable, mutually compatible, and documented with evidence. Stop and report before any consequential scope, architecture, or security deviation. Do not merge.
+Do not merge. Stop after the report and wait for review and the next assignment.
