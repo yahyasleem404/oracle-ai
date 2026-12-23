@@ -135,3 +135,12 @@ This file records durable decisions. Proposals and unresolved questions belong i
 - **Rationale and trade-offs:** Establishes a distinctive, legible mobile workspace that supports frequent daily use without overwhelming the user. Accessibility, readable contrast, scalable typography, semantic labels, and usable touch targets remain mandatory. Avoid scanlines behind text, fake telemetry, decorative boot sequences, and gratuitous glow/animation.
 - **Consequences:** This decision supersedes D-010's graphite palette direction for the design foundation. Phase 1 remains foundation-only; no AI execution, integrations, or other later-phase capabilities are authorized by this visual decision.
 - **Approval/evidence:** Explicit project-owner direction in the ORACLE command-centre conversation, 2026-12-23.
+
+### D-017 — Open-source distribution through F-Droid
+- **Status:** Accepted project direction
+- **Date:** 2026-12-23
+- **Decision:** ORACLE is intended to be an open-source Android application distributed through the official F-Droid repository. New dependencies, build tooling, integrations, and release practices must be evaluated for compatibility with this distribution goal. The application should remain useful locally when optional external AI services are unavailable.
+- **Alternatives considered:** Proprietary app-store-first distribution; private/personal-only distribution.
+- **Rationale and trade-offs:** Public source, user control, inspectability, and a FOSS-oriented distribution model align with ORACLE's local-first identity. F-Droid compatibility must be considered throughout development rather than retrofitted at release time.
+- **Consequences:** Prefer FOSS dependencies; avoid proprietary tracking/analytics; keep optional external services clearly disclosed; plan public source releases and build verification. The specific open-source license is **not yet decided** and requires owner approval before public release.
+- **Approval/evidence:** Explicit project-owner statement in the ORACLE command-centre conversation, 2026-12-23: “It will be open-source on F-Droid.”
