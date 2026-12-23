@@ -55,17 +55,22 @@ The following roles are intended to be complementary. An agent may assist outsid
 - Do not claim code was changed, tested, or built unless the relevant tool or environment confirms it.
 - Do not let planning or documentation drift away from the repository's actual state.
 
-### 3. Claude — Independent reviewer and reasoning partner
+### 3. Claude Free — Opportunistic, narrowly scoped reviewer
 
 **Primary responsibilities:**
-- Independently review architecture and substantial code changes.
-- Challenge assumptions and identify edge cases, regressions, and maintainability risks.
-- Assess proposed designs and offer alternatives with explicit trade-offs.
-- Review security-sensitive flows and complex logic.
-- Provide a second opinion when agents disagree or a problem is difficult to diagnose.
+- Provide short, independent reviews of a specific design decision, diff, function, or security boundary.
+- Challenge one clearly stated assumption and identify concrete edge cases.
+- Offer a second opinion on difficult questions when its usage allowance is available.
+
+**Capacity-aware operating rules:**
+- Treat Claude Free as an optional reviewer, never as a schedule-critical dependency or mandatory approval gate.
+- Do not assign whole-repository, whole-document, or broad multi-file reviews by default.
+- Send one bounded question at a time, with only the relevant excerpt or diff and a requested concise output.
+- Prioritize security-sensitive logic, subtle correctness risks, and disagreements that cannot be resolved from tests or documentation.
+- If the quota is exhausted, defer the review or proceed with the established ChatGPT/Hermes review path; do not block implementation solely while waiting for a reset.
 
 **Boundaries:**
-- Prefer evidence from the code and tests over speculative criticism.
+- Prefer evidence from code and tests over speculative criticism.
 - Distinguish confirmed defects from risks, hypotheses, and stylistic preferences.
 - Do not rewrite or expand scope when a review or diagnosis was requested.
 
@@ -228,11 +233,14 @@ These assignments clarify the roster above. They define default ownership, not p
 - Review failure recovery, background operations, and optional homelab adapter design.
 - Never access or transmit private data or secrets without explicit authorization.
 
-### Claude — Independent reviewer and adversarial analyst
-- Review substantial architecture proposals and pull requests independently.
-- Focus on correctness, edge cases, maintainability, security, and hidden coupling.
+### Claude Free — Opportunistic, narrowly scoped reviewer
+- Review a specific design decision, bounded diff, function, or security boundary at a time.
+- Focus on concrete correctness risks, edge cases, and hidden coupling.
 - Challenge assumptions using source-code and test evidence.
 - Separate confirmed defects from risks, hypotheses, and stylistic preferences.
+- Keep requests short and self-contained; avoid broad repository or whole-document reviews.
+- Treat the free-tier quota as limited and unpredictable. Claude is optional, not a schedule-critical dependency or mandatory approval gate.
+- If unavailable, defer its review or use ChatGPT/Hermes; do not block work waiting for a quota reset.
 - Avoid expanding scope or rewriting implementation when asked for a review.
 
 ### OpenCode — Primary feature implementer
@@ -264,10 +272,10 @@ These assignments clarify the roster above. They define default ownership, not p
 | Work type | Primary | Reviewer/support |
 |---|---|---|
 | Product priorities and acceptance | Project owner + ChatGPT | Meta Muse for UX research |
-| Cross-cutting architecture | ChatGPT | Claude + Hermes |
+| Cross-cutting architecture | ChatGPT | Hermes; Claude Free for a focused second opinion when available |
 | Feature implementation | OpenCode | Copilot in the IDE |
 | Small local edits and tests | Copilot with developer | OpenCode/Claude as needed |
-| Security-sensitive design/review | ChatGPT coordinates | Claude + Hermes |
+| Security-sensitive design/review | ChatGPT coordinates | Hermes + ChatGPT; Claude Free for a targeted adversarial check when available |
 | CI/build/log investigation | Hermes | OpenCode |
 | UX exploration | Meta Muse | ChatGPT |
 | Documentation and handoffs | ChatGPT | Relevant implementation agent |
@@ -279,7 +287,7 @@ The current next milestone is Phase 1 — Foundation. Writing this manual does n
 
 1. **ChatGPT:** Prepare the Phase 1 task breakdown, UI/navigation outline, architecture boundaries, and testable acceptance checklist.
 2. **Hermes:** Independently review the proposed architecture, Gradle/CI assumptions, and offline/local-first constraints. Report risks and recommendations; do not make code changes unless assigned.
-3. **Claude:** Perform an adversarial review of the Phase 1 architecture and acceptance criteria. Identify missing states, coupling, and test gaps.
+3. **Claude Free (optional):** If quota is available, review one bounded Phase 1 question at a time (for example, terminal command safety or navigation state restoration). Do not request a broad review or block the phase if Claude is unavailable.
 4. **Meta Muse:** Propose a concise interaction direction for Home, Core/Chat, Terminal, and Systems, consistent with the established visual identity. Research only; no implementation.
 5. **OpenCode:** After owner approval, implement Phase 1 on the dedicated feature branch and add the agreed tests.
 6. **GitHub Copilot:** Assist the developer/OpenCode in-editor with routine Kotlin/Compose coding, boilerplate, and tests; all generated diffs remain subject to review.
