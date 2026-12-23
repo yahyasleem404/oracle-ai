@@ -27,12 +27,12 @@
     <string name="core_send_disabled">Send — unavailable</string>
     <string name="core_send_explanation">Send disabled because no AI provider is connected</string>
 
-    <string name="terminal_unavailable_status">Local command interface unavailable</string>
-    <string name="terminal_unavailable_message">The terminal is visually reserved, but command execution is not implemented in this phase.</string>
+    <string name="terminal_unavailable_status">Local command interface available</string>
+    <string name="terminal_unavailable_message">Application-level commands run locally. This is not a shell.</string>
     <string name="terminal_empty_title">Terminal transcript</string>
-    <string name="terminal_empty_message">No commands have been run. No command input is active.</string>
-    <string name="terminal_reserved_title">Reserved commands</string>
-    <string name="terminal_reserved_message">The planned local command set is help, status, about, and clear. It is not executable here yet.</string>
+    <string name="terminal_empty_message">Ready. Type help for supported commands.</string>
+    <string name="terminal_reserved_title">Supported commands</string>
+    <string name="terminal_reserved_message">help, status, about, clear — each takes no arguments.</string>
 
     <string name="systems_status">Local subsystem register</string>
     <string name="systems_device_title">Device</string>
