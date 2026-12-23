@@ -14,15 +14,15 @@ Statuses: `QUEUED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`, `CANCELLED`.
 | P0 | P1-SPEC-02 | Reconcile reviews; resolve contradictions and update blueprint/decision log | ChatGPT | DONE | Reconciled documents committed to main and fetched back for verification |
 | P0 | P1-APPROVAL-01 | Approve final Phase 1 scope | Project owner | DONE | Explicit approval given in ORACLE command-centre conversation, 2026-12-23 |
 
-## Phase 1 implementation — project/build foundation active
+## Phase 1 implementation — design foundation active
 
-Phase 1 scope is approved. P1-IMPL-01 is complete. The report was reviewed; its claims that coordination files were missing were based on an older repository snapshot and were verified as false against current `main`. P1-IMPL-02 is now active. The owner confirmed `com.yahyasleem.oracle` as both application ID and Kotlin namespace. The bootstrap task must document stable compatible SDK/toolchain selections before implementation.
+Phase 1 scope is approved. P1-IMPL-01 is complete. The report was reviewed; its claims that coordination files were missing were based on an older repository snapshot and were verified as false against current `main`. P1-IMPL-02 is complete: CI tests and debug APK assembly passed, artifact upload was verified, and the owner confirmed successful installation and launch on a physical Android phone. The branch remains unmerged. The owner confirmed `com.yahyasleem.oracle` as both application ID and Kotlin namespace. The bootstrap task must document stable compatible SDK/toolchain selections before implementation.
 
 | Priority | ID | Task | Owner | Status | Exit condition |
 |---|---|---|---|---|---|
 | P0 | P1-IMPL-01 | Repository reconnaissance: Gradle, SDK, app identity, existing code, CI | OpenCode | DONE | Report reviewed; greenfield Android baseline confirmed against current `main` |
-| P0 | P1-IMPL-02 | Bootstrap Android/Gradle project, minimal launchable app, and reproducible CI debug build | OpenCode | IN PROGRESS | Clean wrapper-based debug build and CI artifact; pinned compatible toolchain; correct app identity; no out-of-scope features |
-| P0 | P1-IMPL-03 | Design foundation and app theme | OpenCode | BLOCKED | Reusable tokens/primitives used by actual screens |
+| P0 | P1-IMPL-02 | Bootstrap Android/Gradle project, minimal launchable app, and reproducible CI debug build | OpenCode | DONE | CI tests/build/artifact verified; owner confirmed physical-device installation and launch |
+| P0 | P1-IMPL-03 | Green-on-black design foundation and app theme | OpenCode | IN PROGRESS | Reusable tokens/primitives implemented and applied to the existing launch screen; tests/build pass |
 | P0 | P1-IMPL-04 | Four-destination navigation shell and state restoration | OpenCode | BLOCKED | Navigation and restoration tests pass |
 | P0 | P1-IMPL-05 | Home, Core, Terminal, Systems screen skeletons | OpenCode | BLOCKED | Truthful, accessible screens and empty/disconnected states |
 | P0 | P1-IMPL-06 | Local terminal parser, registry, handlers, bounded transcript | OpenCode | BLOCKED | Required command and safety tests pass |
