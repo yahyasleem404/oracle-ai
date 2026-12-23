@@ -8,12 +8,12 @@
 
 ## Current state
 
-- **Overall status:** Planning and Phase 1 specification review.
+- **Overall status:** Phase 1 review reconciled; awaiting owner scope approval.
 - **Current phase:** Phase 1 — Foundation.
 - **Implementation authorization:** Not granted.
 - **Active implementation branch:** None confirmed.
 - **Active implementation task:** None.
-- **Current blocker:** Reconcile independent architecture and UX reviews, then obtain owner approval of the final Phase 1 scope.
+- **Current blocker:** Publish/verify the reconciled review documents, then obtain explicit owner approval of the final Phase 1 scope.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -36,15 +36,15 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Workstream | Status | Owner |
 |---|---|---|
 | Product and architecture baseline | Documented | ChatGPT |
-| Phase 1 technical blueprint | Draft prepared; awaiting review reconciliation and owner approval | ChatGPT |
-| Independent technical review | Awaiting reports | Hermes; Claude Free optional |
-| UX recommendation | Awaiting report | Meta Muse |
+| Phase 1 technical blueprint | Reviews reconciled; owner approval pending | ChatGPT |
+| Independent technical review | Hermes report received and reconciled; Claude optional, not a gate | Hermes; ChatGPT |
+| UX recommendation | Meta Muse report received and reconciled | Meta Muse; ChatGPT |
 | Implementation | Not started; not authorized | OpenCode after approval |
 | Physical-device verification | Pending implementation | Project owner |
 
 ## Next action
 
-Collect Hermes' technical review and Meta Muse's UX recommendation. Request a narrowly scoped Claude Free second opinion only if available and useful. ChatGPT reconciles findings, updates the blueprint and decision log, and presents the final Phase 1 scope for owner approval.
+Publish and verify the reconciled blueprint, decision log, task board, and handoff. Then present the final Phase 1 scope for explicit owner approval. Claude Free remains optional and is not a blocker.
 
 ## Update discipline
 
