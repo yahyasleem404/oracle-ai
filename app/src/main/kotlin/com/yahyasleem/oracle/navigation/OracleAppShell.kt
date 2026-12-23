@@ -17,6 +17,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.yahyasleem.oracle.feature.screens.CoreScreen
+import com.yahyasleem.oracle.feature.screens.HomeScreen
+import com.yahyasleem.oracle.feature.screens.SystemsScreen
+import com.yahyasleem.oracle.feature.screens.TerminalScreen
 import com.yahyasleem.oracle.ui.designsystem.OracleTheme
 
 /** Short, restrained cross-fade; navigation never waits on animation. */
@@ -86,6 +90,9 @@ fun OracleNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
 ) {
+    val onNavigate: (OracleDestination) -> Unit = { destination ->
+        navController.navigateToTopLevel(destination)
+    }
     NavHost(
         navController = navController,
         startDestination = OracleDestination.HOME.route,
@@ -95,15 +102,24 @@ fun OracleNavHost(
         popEnterTransition = { fadeIn(tween(NavigationFadeMillis)) },
         popExitTransition = { fadeOut(tween(NavigationFadeMillis)) },
     ) {
-        oracleDestinations()
+        composable(route = OracleDestination.HOME.route) {
+            HomeScreen(onNavigate = onNavigate)
+        }
+        composable(route = OracleDestination.CORE.route) {
+            CoreScreen()
+        }
+        composable(route = OracleDestination.TERMINAL.route) {
+            TerminalScreen()
+        }
+        composable(route = OracleDestination.SYSTEMS.route) {
+            SystemsScreen()
+        }
     }
 }
 
 /** Shared graph definition: exactly the four destinations, nothing nested. */
 fun NavGraphBuilder.oracleDestinations() {
     OracleDestination.entries.forEach { destination ->
-        composable(route = destination.route) {
-            DestinationPlaceholder(destination = destination)
-        }
+        composable(route = destination.route) { }
     }
 }

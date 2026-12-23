@@ -6,16 +6,41 @@
     <string name="nav_terminal">Terminal</string>
     <string name="nav_systems">Systems</string>
 
-    <string name="placeholder_brand">ORACLE</string>
-    <string name="placeholder_home_status">Navigation ready</string>
-    <string name="placeholder_home_message">The four-destination shell is active. Home overview content is not implemented yet.</string>
-    <string name="placeholder_core_status">No AI provider connected</string>
-    <string name="placeholder_core_message">This will become the conversational workspace. AI connectivity is not implemented yet.</string>
-    <string name="placeholder_terminal_status">No commands yet</string>
-    <string name="placeholder_terminal_message">This will become the local terminal. Command execution is not implemented yet.</string>
-    <string name="placeholder_systems_status">No settings yet</string>
-    <string name="placeholder_systems_message">This will become the systems workspace. Settings and integrations are not implemented yet.</string>
-    <string name="placeholder_footer">PHASE 1 · NAVIGATION SHELL</string>
+    <string name="home_status">Navigation ready</string>
+    <string name="home_greeting">A local-first operator workspace. No provider is connected.</string>
+    <string name="home_ready_title">Readiness</string>
+    <string name="home_ready_message">ORACLE launched and the four-destination navigation shell is available. No network, model, or integration readiness is inferred.</string>
+    <string name="home_open_title">Open</string>
+    <string name="home_core_shortcut">Conversation workspace — AI not connected</string>
+    <string name="home_terminal_shortcut">Local command interface — not implemented yet</string>
+    <string name="home_systems_shortcut">Device and subsystem information</string>
+    <string name="home_available_title">Available now</string>
+    <string name="home_available_message">Navigation, green-on-black interface, activity-recreation-safe Core draft state, and truthful local system information.</string>
+
+    <string name="core_disconnected_status">AI not connected</string>
+    <string name="core_disconnected_message">Provider connectivity belongs to a later phase. Drafting is available, but no message is sent or answered.</string>
+    <string name="core_empty_title">Conversation</string>
+    <string name="core_empty_message">No conversation or response is active.</string>
+    <string name="core_composer_title">Draft</string>
+    <string name="core_composer_placeholder">Write a draft…</string>
+    <string name="core_draft_note">Draft is retained through ordinary activity recreation.</string>
+    <string name="core_send_disabled">Send — unavailable</string>
+    <string name="core_send_explanation">Send disabled because no AI provider is connected</string>
+
+    <string name="terminal_unavailable_status">Local command interface unavailable</string>
+    <string name="terminal_unavailable_message">The terminal is visually reserved, but command execution is not implemented in this phase.</string>
+    <string name="terminal_empty_title">Terminal transcript</string>
+    <string name="terminal_empty_message">No commands have been run. No command input is active.</string>
+    <string name="terminal_reserved_title">Reserved commands</string>
+    <string name="terminal_reserved_message">The planned local command set is help, status, about, and clear. It is not executable here yet.</string>
+
+    <string name="systems_status">Local subsystem register</string>
+    <string name="systems_device_title">Device</string>
+    <string name="systems_intelligence_title">Intelligence</string>
+    <string name="systems_integrations_title">Integrations</string>
+    <string name="systems_appearance_title">Appearance</string>
+    <string name="systems_about_title">About</string>
+    <string name="systems_about_message">ORACLE is an Android-first, local-first personal-computing companion. This phase provides navigation, screen structure, and truthful local status only.</string>
 
     <string name="details_title">Technical details</string>
     <string name="details_identity">Application identity: com.yahyasleem.oracle</string>

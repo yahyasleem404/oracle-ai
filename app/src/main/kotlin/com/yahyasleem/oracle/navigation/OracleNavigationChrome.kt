@@ -134,7 +134,7 @@ private fun RailHeader() {
                 .background(colors.accent),
         )
         Text(
-            text = stringResource(R.string.placeholder_brand),
+            text = stringResource(R.string.app_name),
             style = OracleTypography.monoStatus,
             color = colors.accent,
             textAlign = TextAlign.Center,
