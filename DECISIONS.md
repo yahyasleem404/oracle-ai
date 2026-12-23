@@ -1,0 +1,85 @@
+# ORACLE — Decision Log
+
+This file records durable decisions. Proposals and unresolved questions belong in the relevant blueprint until approved. New entries are appended; do not silently rewrite historical decisions.
+
+## Decision status
+
+- **Accepted:** Approved by the project owner or explicitly established in the project baseline.
+- **Provisional:** Current engineering default; subject to owner approval where noted.
+- **Superseded:** Replaced by a later decision. Preserve the historical entry and link the replacement.
+
+## Baseline decisions
+
+### D-001 — Android-first, local-first product
+- **Status:** Accepted project direction
+- **Decision:** ORACLE is a portable Android personal intelligence system. Core app functionality must not depend on the owner's homelab being online.
+- **Rationale:** Portability and dependable local operation are central product requirements.
+- **Source:** README.md; Hermes-inspired architecture research.
+
+### D-002 — Kotlin and Jetpack Compose
+- **Status:** Accepted project direction
+- **Decision:** Use Kotlin, Jetpack Compose, and Material 3 for the Android application.
+- **Rationale:** Native Android development and a declarative UI provide a coherent foundation.
+- **Source:** README.md; Phase 1 technical blueprint.
+
+### D-003 — Modular monolith initially
+- **Status:** Provisional engineering baseline
+- **Decision:** Begin with one Gradle application module and clear package boundaries. Add modules only when a concrete need justifies them.
+- **Rationale:** Avoid premature build and dependency complexity during foundation work.
+- **Source:** Phase 1 technical blueprint.
+
+### D-004 — MVVM and unidirectional UI state
+- **Status:** Provisional engineering baseline
+- **Decision:** Composables render state and emit events; ViewModels coordinate use cases/repositories; UI does not directly perform persistence or network operations.
+- **Rationale:** Testability, lifecycle-aware state, and separation of concerns.
+- **Source:** README.md; Phase 1 technical blueprint.
+
+### D-005 — OpenCode is the single primary implementation agent
+- **Status:** Accepted workflow
+- **Decision:** OpenCode owns assigned implementation tasks. Other agents do not concurrently implement the same task or edit the same files without explicit coordination.
+- **Rationale:** Reduce conflicting changes and unclear ownership.
+- **Source:** AGENTS.md.
+
+### D-006 — ChatGPT is the coordination and technical-lead point
+- **Status:** Accepted workflow
+- **Decision:** Agent assignments, findings, reconciliation, technical task breakdowns, and project status flow through the ORACLE command-centre conversation and are recorded in GitHub.
+- **Rationale:** The owner should not have to manually reconcile multiple independent agent conversations.
+- **Authority:** Explicit project-owner instruction, 2026-12-23.
+
+### D-007 — Owner controls scope, merges, and releases
+- **Status:** Accepted workflow
+- **Decision:** The project owner approves phase scope, consequential product/architecture/security changes, merges to `main`, and releases. Agents do not self-approve or self-merge.
+- **Rationale:** Preserve clear human authority and accountability.
+- **Source:** AGENTS.md.
+
+### D-008 — Claude Free is optional, not a gate
+- **Status:** Accepted workflow
+- **Decision:** Claude Free receives short, bounded review requests when available. Its quota must never block progress.
+- **Rationale:** Free-tier availability is limited and unpredictable.
+- **Source:** AGENTS.md; implementation plan.
+
+### D-009 — Phase 1 is foundation-only
+- **Status:** Provisional pending final owner approval of Phase 1
+- **Decision:** Phase 1 covers app foundation, four-screen shell, local command terminal, truthful disconnected chat state, accessibility, tests, and debug CI build. It excludes live AI, persistent chat/memory, skills, integrations, arbitrary shell execution, voice, web search, and homelab connectivity.
+- **Rationale:** Establish a reliable shell without pulling later-phase complexity forward.
+- **Source:** docs/phase-1-technical-blueprint.md.
+
+## Open decisions
+
+The following Phase 1 questions remain unresolved until the review cycle and owner approval:
+- Navigation presentation and adaptive behavior.
+- Theme scope and exact preference behavior.
+- Minimum Android SDK and preservation of existing application identity after repository reconnaissance.
+- Home information density.
+- Any concrete contradictions raised by Hermes, Claude Free, or Meta Muse.
+
+## Decision entry template
+
+### D-XXX — Short title
+- **Status:** Proposed / Accepted / Rejected / Superseded
+- **Date:**
+- **Decision:**
+- **Alternatives considered:**
+- **Rationale and trade-offs:**
+- **Consequences:**
+- **Approval/evidence:**
