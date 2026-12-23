@@ -1,6 +1,6 @@
 # ORACLE Phase 1 — Technical Blueprint and Acceptance Specification
 
-**Status:** Proposed — awaiting independent review and project-owner approval  
+**Status:** Reconciled draft — awaiting project-owner approval  
 **Phase:** 1 — Foundation and identity  
 **Repository:** `yahyasleem404/oracle-ai`  
 **Prepared by:** ChatGPT, technical lead  
@@ -59,7 +59,7 @@ Use:
 - Material 3.
 - MVVM with unidirectional UI state.
 - Navigation Compose.
-- Hilt for dependency injection, provided the current project setup supports it cleanly.
+- Manual dependency injection through a small, explicit application-level dependency container. Do not add Hilt or another DI framework in Phase 1; revisit only when concrete complexity justifies it.
 - Coroutines and Flow for asynchronous/state APIs.
 - DataStore only if a real Phase 1 preference needs persistence.
 - JUnit and Compose UI testing (plus the existing project test stack, if present).
@@ -105,15 +105,11 @@ Dependency direction:
 
 Each destination should expose an immutable UI state and explicit user events. Use `StateFlow` for ViewModel state.
 
-Use `SavedStateHandle` or Compose saveable state for small transient state that should survive ordinary activity recreation, such as:
-- Selected navigation destination.
-- Unsaved terminal input where practical.
-- Chat draft text.
-- Relevant UI expansion/selection state.
+Use Navigation Compose's supported save/restore behavior for the top-level destination and per-destination state. Use `SavedStateHandle` or Compose saveable state for small transient values that should survive ordinary activity recreation: Core composer draft text; terminal input and visible transcript within a strict output bound; and relevant UI expansion/selection state.
 
-Do not persist transient state to a database. Do not claim that process-death recovery is guaranteed for data that has not been persisted.
+This is configuration/activity recreation support, not durable storage. Do not promise recovery after process death, force-stop, or app-data loss unless the specific value is deliberately persisted. Phase 1 does not add a database for drafts or terminal history.
 
-Navigation state must be restored through the Navigation Compose mechanisms rather than a second, competing custom navigation stack.
+Navigation state must be restored through Navigation Compose mechanisms rather than a second, competing custom navigation stack. Test rotation and activity recreation; document any state that the framework cannot reliably restore.
 
 ### 3.4 Navigation
 
@@ -125,7 +121,7 @@ Use four top-level destinations:
 
 Use a single navigation host and a single source of truth for the selected destination. Top-level navigation should preserve each destination's expected back-stack/state behavior where supported by the chosen Navigation Compose version.
 
-The UI may use a bottom navigation bar or another approved mobile navigation pattern. Meta Muse's UX proposal and the owner's preference should inform the final choice; do not implement two competing navigation systems.
+Use adaptive top-level navigation: a labelled bottom navigation bar on compact phone widths and a navigation rail on wider layouts where the available window size makes it appropriate. Use one navigation host and one selected-destination source of truth; do not implement competing navigation systems.
 
 Requirements:
 - Every destination is reachable from the primary navigation.
@@ -160,7 +156,7 @@ Minimum content:
 - A visible provider state such as **AI not connected**.
 - A short explanation that provider connectivity arrives in a later phase.
 
-Phase 1 must not fabricate assistant replies. Sending must not silently discard text or pretend that a request was processed. The preferred behavior is to allow drafting while keeping submission unavailable with an explanation. If the UX review recommends another behavior, it must still communicate the limitation unambiguously and preserve user-entered text.
+Phase 1 must not fabricate assistant replies. Allow drafting, but keep submission visibly disabled and explain persistently that AI is not connected. Do not silently discard text or pretend that a request was processed. Preserve the draft through ordinary activity recreation where supported.
 
 No conversation history persistence is required in this phase.
 
@@ -179,14 +175,21 @@ Initial command registry:
 | `about` | Shows app identity and build/version information available at runtime | Read-only |
 | `clear` | Clears the visible terminal transcript | UI-local only |
 
-Rules:
-- Parse commands through an explicit registry/dispatcher.
-- Normalize harmless whitespace and command casing consistently.
-- Unknown commands return a useful error and the help hint.
-- Empty input does not execute.
-- Input and output are distinguishable and readable.
-- Terminal output is bounded in memory; clearing removes visible transcript entries.
-- No arbitrary shell execution, `Runtime.exec`, `ProcessBuilder`, reflection-based dispatch, or unrestricted file access.
+Command grammar and dispatch:
+- One command per submitted line; no pipelines, chaining, redirection, quoting/escaping language, variables, flags, or argument syntax in Phase 1.
+- Trim surrounding whitespace and normalize command names case-insensitively using locale-independent rules.
+- Resolve the single command token against an explicit, fixed command registry. Do not use reflection, dynamic class loading, or name-to-method dispatch.
+- `help`, `status`, `about`, and `clear` take no arguments. Extra tokens produce a concise usage error.
+- Empty/whitespace-only input does not execute and does not create a fake result.
+- Unknown commands return a stable error and a `help` hint.
+- Each handler returns a typed result; the ViewModel adds output only after the handler completes. Exceptions become bounded, user-safe error output; do not expose stack traces or secrets.
+
+Transcript and safety limits:
+- Bound transcript by both entry count and per-entry character count; document constants in code (suggested starting limits: 200 entries and 4,000 characters per entry).
+- Bound accepted command input (suggested maximum: 256 characters).
+- `clear` removes visible transcript entries and leaves input behavior predictable.
+- Input and output are visually and accessibly distinguishable.
+- No arbitrary shell execution, `Runtime.exec`, `ProcessBuilder`, reflection-based dispatch, unrestricted file access, or arbitrary activity launching.
 - Never interpret model-generated text as a command.
 - Do not report a command as successful until its handler returns a result.
 
@@ -194,24 +197,27 @@ The command registry should be extensible for later phases, but Phase 1 should n
 
 ### 4.4 Systems
 
-**Purpose:** A clear home for ORACLE configuration and subsystem status.
+**Purpose:** A clear home for ORACLE configuration and subsystem status, not a gallery of inactive settings.
 
-Minimum content:
-- Organized settings/system sections consistent with the approved UX.
-- App/build information.
-- Honest status labels for future subsystems, for example AI provider, memory, skills, and integrations: **not configured**, **not available in this phase**, or equivalent.
-- Only functional controls should appear interactive.
+Organize the page into a compact subsystem register:
+- **Device:** app version/build and local device/app information genuinely available.
+- **Intelligence:** AI provider, model access, memory, and skills, labelled accurately as unavailable in Phase 1 or not configured.
+- **Integrations:** Obsidian and other integrations, labelled planned/not available in this phase.
+- **Appearance:** show the current graphite appearance; no theme selector in Phase 1.
+- **About:** app identity, version, and concise project information.
 
-A theme preference may be included if it is fully implemented and persisted correctly. Do not include API-key fields, fake connection buttons, nonfunctional toggles, or settings that appear to change capabilities but do nothing.
+Only functional controls should appear interactive. Do not include API-key fields, fake connection buttons, nonfunctional toggles, or settings that appear to change capabilities but do nothing.
 
 ## 5. Design system and interaction quality
 
-Visual direction:
-- Deep graphite foundation.
-- Phosphor green and amber accents used with restraint.
+Visual direction — **graphite-only for Phase 1**:
+- Deep graphite background `#0B100E` and surface `#151C19`.
+- Phosphor green `#69F0A3` for active/available/focus states; amber `#F2B84B` for incomplete connections and caution.
+- Neutral, high-contrast text; never rely on accent colors alone to communicate status.
 - Modern, readable typography; monospaced typography reserved primarily for terminal/system data.
-- Subtle retro-futurist character without reducing legibility.
+- Subtle retro-futurist character through typography, hierarchy, and restrained details—not scanlines behind text, fake boot sequences, glowing orbs, or animated telemetry.
 - Consistent spacing, shape, elevation, iconography, and component states.
+- No light/dark theme selector in Phase 1. Do not introduce a partial light theme; revisit a complete light/high-contrast option later.
 - Respect Android system bars, edge-to-edge behavior, keyboard insets, and accessibility settings.
 
 Create reusable tokens/components only where there is actual reuse. Avoid building a large design-system framework before the first screens exist.
@@ -348,17 +354,24 @@ Recommended order for the primary implementer:
 
 Keep each task in focused commits on a dedicated Phase 1 feature branch. Do not merge to `main` without explicit project-owner approval.
 
-## 11. Open decisions for reviewers and owner
+## 11. Reconciled review outcomes and remaining owner checks
 
-These questions should be answered before or during final specification approval, not silently guessed by the implementer:
+### Decisions resolved from review
 
-1. **Navigation presentation:** bottom navigation, navigation rail/adaptive layout, or another mobile-first pattern? Meta Muse should recommend; owner decides.
-2. **Theme scope:** should Phase 1 include a working System/Light/Dark preference, or begin with one carefully polished default theme?
-3. **Minimum Android version:** inspect existing project constraints and intended device coverage before selecting or changing minSdk.
-4. **Application identity:** confirm package/application ID and display name from the repository before release-oriented work.
-5. **Home content density:** confirm which real status items are useful without inventing telemetry.
+- **Navigation:** adaptive labelled bottom navigation on compact phone widths and a navigation rail on wider layouts; one Navigation Compose host.
+- **Theme:** graphite-only in Phase 1 with the specified green/amber accents; no theme selector. A complete light/high-contrast theme is deferred.
+- **Dependency injection:** manual dependency injection; defer Hilt.
+- **State restoration:** preserve small transient UI state through ordinary activity recreation where supported; do not promise process-death durability without persistence.
+- **Terminal:** fixed command registry and deliberately narrow single-command grammar; no shell, process execution, arbitrary dispatch, or speculative plugin framework.
+- **UX:** Home stays sparse and factual; Core supports drafting but not sending; Systems is a truthful subsystem register; no fake telemetry or inert controls.
 
-Unless the owner decides otherwise, use the simplest accessible mobile-first navigation, one polished default theme that respects system appearance, preserve existing SDK/application identity, and keep Home sparse.
+### Remaining checks before implementation
+
+1. **Minimum Android version and toolchain:** OpenCode must inspect the existing repository and report Gradle wrapper, AGP/Kotlin, min/target SDK, Java toolchain, namespace, and application ID before proposing changes.
+2. **Application identity:** preserve existing package/application ID and display name unless the owner explicitly approves a change.
+3. **Physical-device coverage:** identify the available test device/OS in the implementation report; emulator checks do not replace device verification.
+
+Home information density is resolved conservatively: show only real app state and useful local capabilities, with no fabricated activity/telemetry.
 
 ## 12. Reviewer response format
 
@@ -380,4 +393,4 @@ The technical lead will reconcile the reviews and produce a final approved speci
 
 ---
 
-**Current decision:** This blueprint is a proposal for review. It does not authorize code changes, dependency upgrades, branch creation, or merging.
+**Current decision:** Reviews have been reconciled into this draft. It remains subject to explicit project-owner approval and does not authorize code changes, dependency upgrades, branch creation, or merging.
