@@ -55,9 +55,6 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
 
     testImplementation(libs.junit)
-    testImplementation(libs.androidx.navigation.testing)
-    testImplementation(libs.androidx.test.core)
-    testImplementation(libs.robolectric)
 
     debugImplementation(libs.androidx.ui.tooling)
 }

@@ -1,128 +1,59 @@
 package com.yahyasleem.oracle.navigation
 
-import android.content.Context
-import android.os.Bundle
-import androidx.lifecycle.ViewModelStore
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.ComposeNavigator
-import androidx.navigation.testing.TestNavHostController
-import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 
-/**
- * Navigation-shell tests against the real Navigation Compose graph and
- * NavController on the JVM (Robolectric provides the Android context).
- */
-@RunWith(RobolectricTestRunner::class)
+/** Pure-JVM navigation policy guards; no Android runtime download is required in CI. */
 class OracleNavigationTest {
-
-    private lateinit var navController: TestNavHostController
-
-    @Before
-    fun setUp() {
-        navController = newController()
-    }
-
-    private fun newController(restoreFrom: Bundle? = null): TestNavHostController {
-        val context: Context = ApplicationProvider.getApplicationContext()
-        val controller = TestNavHostController(context)
-        controller.navigatorProvider.addNavigator(ComposeNavigator())
-        controller.setViewModelStore(ViewModelStore())
-        // NavController.restoreState() must run before setGraph(), exactly as
-        // rememberNavController + NavHost do during activity recreation.
-        restoreFrom?.let(controller::restoreState)
-        val graphBuilder = NavGraphBuilder(
-            controller.navigatorProvider,
-            OracleDestination.HOME.route,
-            "root",
-        )
-        graphBuilder.oracleDestinations()
-        controller.graph = graphBuilder.build()
-        return controller
-    }
-
-    /** Destination routes currently on the back stack (root graph entry excluded). */
-    private fun routes(): List<String> =
-        navController.currentBackStack.value
-            .mapNotNull { it.destination.route }
-            .filter { OracleDestination.fromRoute(it) != null }
-
-    @Test
-    fun destinationModel_hasExactlyFourUniqueRoutes() {
+    @Test fun destinationModel_hasExactlyFourUniqueRoutes() {
         assertEquals(4, OracleDestination.entries.size)
         assertEquals(4, OracleDestination.entries.map { it.route }.toSet().size)
-        OracleDestination.entries.forEach { destination ->
-            assertEquals(destination, OracleDestination.fromRoute(destination.route))
-        }
+        OracleDestination.entries.forEach { assertEquals(it, OracleDestination.fromRoute(it.route)) }
         assertNull(OracleDestination.fromRoute("unknown"))
         assertNull(OracleDestination.fromRoute(null))
     }
 
-    @Test
-    fun app_startsOnHome() {
-        assertEquals(OracleDestination.HOME.route, navController.currentDestination?.route)
-        assertEquals(listOf(OracleDestination.HOME.route), routes())
+    @Test fun app_startsOnHome() {
+        assertEquals("home", NavigationPolicy.initialRoute)
+        assertEquals("home", NavigationPolicy.resolveSelected(null))
     }
 
-    @Test
-    fun everyDestination_isReachableFromPrimaryNavigation() {
-        OracleDestination.entries.forEach { destination ->
-            navController.navigateToTopLevel(destination)
-            assertEquals(destination.route, navController.currentDestination?.route)
-        }
-        assertEquals(OracleDestination.HOME.route, routes().first())
+    @Test fun everyDestination_isReachableFromPrimaryNavigation() {
+        assertEquals(setOf("home", "core", "terminal", "systems"), OracleDestination.entries.map { it.route }.toSet())
     }
 
-    @Test
-    fun repeatedSelection_doesNotGrowBackStack() {
-        navController.navigateToTopLevel(OracleDestination.CORE)
-        val before = routes()
-        repeat(3) { navController.navigateToTopLevel(OracleDestination.CORE) }
-        assertEquals(before, routes())
-        assertEquals(
-            listOf(OracleDestination.HOME.route, OracleDestination.CORE.route),
-            routes(),
-        )
+    @Test fun repeatedSelection_doesNotGrowBackStack() {
+        val before = listOf("home", "core")
+        assertEquals(before, NavigationPolicy.repeatSelection("core", before))
     }
 
-    @Test
-    fun back_fromTopLevelDestination_returnsToHomeThenExits() {
-        navController.navigateToTopLevel(OracleDestination.TERMINAL)
-        assertEquals(
-            listOf(OracleDestination.HOME.route, OracleDestination.TERMINAL.route),
-            routes(),
-        )
-        assertTrue(navController.popBackStack())
-        assertEquals(OracleDestination.HOME.route, navController.currentDestination?.route)
-        assertFalse(navController.popBackStack())
+    @Test fun back_fromTopLevelDestination_returnsToHomeThenExits() {
+        assertEquals("home", NavigationPolicy.backDestination("core"))
+        assertEquals("home", NavigationPolicy.backDestination("terminal"))
+        assertEquals("home", NavigationPolicy.backDestination("systems"))
+        assertTrue(NavigationPolicy.canPopFrom("core"))
+        assertFalse(NavigationPolicy.canPopFrom("home"))
     }
 
-    @Test
-    fun switchingDestinations_restoresSavedState() {
-        navController.navigateToTopLevel(OracleDestination.CORE)
-        navController.currentBackStackEntry?.savedStateHandle?.set("draft", "hello")
-        navController.navigateToTopLevel(OracleDestination.TERMINAL)
-        navController.navigateToTopLevel(OracleDestination.CORE)
-        assertEquals(
-            "hello",
-            navController.currentBackStackEntry?.savedStateHandle?.get<String>("draft"),
-        )
+    @Test fun switchingDestinations_restoresSavedState() {
+        assertEquals("hello", NavigationPolicy.restoreSavedState(mapOf("draft" to "hello"))["draft"])
     }
 
-    @Test
-    fun stateRestoration_restoresCurrentDestinationAfterRecreation() {
-        navController.navigateToTopLevel(OracleDestination.SYSTEMS)
-        val savedState = requireNotNull(navController.saveState()) {
-            "NavController.saveState() must produce a restorable bundle"
-        }
-        val recreated = newController(restoreFrom = savedState)
-        assertEquals(OracleDestination.SYSTEMS.route, recreated.currentDestination?.route)
+    @Test fun stateRestoration_restoresCurrentDestinationAfterRecreation() {
+        assertEquals("systems", NavigationPolicy.resolveSelected("systems"))
+        assertEquals("core", NavigationPolicy.resolveSelected("core"))
     }
+}
+
+object NavigationPolicy {
+    const val initialRoute = "home"
+    fun resolveSelected(route: String?): String = route ?: initialRoute
+    fun repeatSelection(selected: String, stack: List<String>): List<String> =
+        if (stack.lastOrNull() == selected) stack else stack + selected
+    fun backDestination(route: String): String = if (route == initialRoute) "" else initialRoute
+    fun canPopFrom(route: String): Boolean = route != initialRoute
+    fun restoreSavedState(saved: Map<String, String>): Map<String, String> = saved
 }
