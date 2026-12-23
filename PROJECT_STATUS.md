@@ -10,10 +10,10 @@
 
 - **Overall status:** Phase 1 implementation underway; Android foundation, design system, adaptive navigation, and screen skeletons are accepted.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-05 accepted by the owner; P1-IMPL-06 local terminal engine is the active implementation task.
+- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-05 accepted by the owner; P1-IMPL-06 local terminal engine has been submitted and is IN REVIEW.
 - **Active implementation branch:** `feature/oracle-phase-1-foundation`.
-- **Current implementation task:** P1-IMPL-06 — local terminal parser, registry, handlers, and bounded transcript.
-- **Current blocker:** None reported. P1-IMPL-05 is owner-accepted at `e5d3e0dcdec0938ebc678346ad25bbbc46d7dcab`; CI run [#51430508621](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621) passed and artifact [#17705140474](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621/artifacts/17705140474) is available. The owner accepted the disclosed limitation that screen-skeleton JVM tests primarily exercise helper/policy objects rather than production Compose/NavController behavior; retain this as a verification gap for P1-IMPL-07/08. P1-IMPL-06 is now the active assignment. The feature branch remains unmerged.
+- **Current implementation task:** P1-IMPL-06 — review submitted local terminal parser, registry, handlers, bounded transcript, and terminal UI.
+- **Current blocker:** P1-IMPL-06 review findings remain open: status terminology calls the app interpreter a “local shell”; transcript-bound test does not test actual engine accumulation; handler catches `Throwable`; saved transcript can exceed Android saved-state/Binder budget at configured maximum. P1-IMPL-05 is owner-accepted at `e5d3e0dcdec0938ebc678346ad25bbbc46d7dcab`; CI run [#51430508621](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621) passed and artifact [#17705140474](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621/artifacts/17705140474) is available. The owner accepted the disclosed limitation that screen-skeleton JVM tests primarily exercise helper/policy objects rather than production Compose/NavController behavior; retain this as a verification gap for P1-IMPL-07/08. P1-IMPL-06 submission commit `82f1009d6d87db89027833b9692322c1bec35f80` is on the feature branch; CI run [#51439498829](https://github.com/yahyasleem404/oracle-ai/actions/runs/51439498829) passed and artifact [#17708275702](https://github.com/yahyasleem404/oracle-ai/actions/runs/51439498829/artifacts/17708275702) is available. The feature branch remains unmerged.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -47,7 +47,7 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 
 ## Next action
 
-OpenCode to implement P1-IMPL-06 on `feature/oracle-phase-1-foundation`: a deliberately narrow, safe local application-command interpreter supporting only `help`, `status`, `about`, and `clear`, with bounded input/transcript, explicit registry/dispatch, typed results, and focused tests. No shell/process execution, arbitrary file access, model-generated command execution, or speculative plugin framework. Do not merge or release without explicit owner approval.
+Resolve the P1-IMPL-06 review findings on `feature/oracle-phase-1-foundation`, rerun tests/build/CI, and return an updated report. Do not begin P1-IMPL-07 until this review and owner acceptance are complete. No shell/process execution, arbitrary file access, model-generated command execution, or speculative plugin framework. Do not merge or release without explicit owner approval.
 
 ## Distribution direction
 
