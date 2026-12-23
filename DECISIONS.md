@@ -66,12 +66,9 @@ This file records durable decisions. Proposals and unresolved questions belong i
 
 ## Open decisions
 
-The following Phase 1 questions remain unresolved until the review cycle and owner approval:
-- Navigation presentation and adaptive behavior.
-- Theme scope and exact preference behavior.
-- Minimum Android SDK and preservation of existing application identity after repository reconnaissance.
-- Home information density.
-- Any concrete contradictions raised by Hermes, Claude Free, or Meta Muse.
+- Minimum Android SDK/toolchain and exact application identity must be confirmed by repository reconnaissance before implementation changes.
+- Physical-device verification target must be recorded by the implementer.
+- Any new consequential architecture, security, or product decision requires owner approval.
 
 ## Decision entry template
 
@@ -83,3 +80,32 @@ The following Phase 1 questions remain unresolved until the review cycle and own
 - **Rationale and trade-offs:**
 - **Consequences:**
 - **Approval/evidence:**
+
+
+### D-010 — Graphite-only Phase 1 visual foundation
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Decision:** Phase 1 uses a graphite-only interface with phosphor green and amber as restrained functional accents. No light-theme selector or partial light theme is included.
+- **Rationale and trade-offs:** Prioritize a coherent, polished essential interface. Accessibility remains mandatory through contrast, typography, font scaling, semantic labels, focus states, and non-color status cues. A complete light/high-contrast theme can be considered in a later phase.
+- **Approval/evidence:** Explicit project-owner direction in the ORACLE command-centre conversation, 2026-12-23.
+
+### D-011 — Manual dependency injection in Phase 1
+- **Status:** Accepted engineering decision
+- **Date:** 2026-12-23
+- **Decision:** Use a small explicit manual dependency container; do not introduce Hilt in the foundation phase.
+- **Rationale and trade-offs:** The single-module Phase 1 app does not justify DI framework complexity. Revisit if real graph complexity emerges.
+- **Approval/evidence:** Hermes technical review, reconciled by technical lead.
+
+### D-012 — Adaptive top-level navigation
+- **Status:** Accepted UX direction
+- **Date:** 2026-12-23
+- **Decision:** Use a labelled bottom navigation bar on compact phone layouts and a navigation rail on wider layouts, backed by one Navigation Compose host.
+- **Rationale and trade-offs:** Retains familiar phone navigation while using wider screens efficiently without maintaining competing navigation systems.
+- **Approval/evidence:** Meta Muse UX review, reconciled by technical lead.
+
+### D-013 — Narrow local terminal grammar
+- **Status:** Accepted technical boundary
+- **Date:** 2026-12-23
+- **Decision:** Phase 1 terminal accepts only one registered command per line, with no shell syntax, chaining, flags, redirection, arbitrary process execution, or reflection-based dispatch. Commands are `help`, `status`, `about`, and `clear`.
+- **Rationale and trade-offs:** A predictable local command interface is useful without inheriting the security and complexity of a general-purpose shell.
+- **Approval/evidence:** Hermes review and Phase 1 scope reconciliation.
