@@ -4,33 +4,25 @@ This file contains the current assignment only. The technical lead replaces the 
 
 ## Current assignment
 
-**Assignment ID:** ORACLE-P1-REVIEW-01  
-**Milestone:** Phase 1 specification readiness  
+**Assignment ID:** ORACLE-P1-APPROVAL-01  
+**Milestone:** Phase 1 owner approval checkpoint  
 **Coordinator:** ChatGPT  
 **Implementation status:** Not authorized; no implementation branch should be created.
 
-### Hermes — independent technical review
-- **Objective:** Review `docs/phase-1-technical-blueprint.md` for architecture soundness, Android/Gradle/CI assumptions, local-first guarantees, lifecycle/state restoration, and security boundaries.
-- **Scope:** Review and report only. Do not edit files, create branches, or implement.
-- **Required output:** Verdict (ready / ready with changes / not ready); findings ranked blocker/high/medium/low; evidence/scenario; proposed correction; disagreements and trade-offs.
-- **Constraints:** Compare with README.md, AGENTS.md, research dossier, and implementation plan. Distinguish verified defects from assumptions and preferences.
+### Review outcome
 
-### Meta Muse — UX research
-- **Objective:** Recommend an implementation-ready interaction direction for Home, Core, Terminal, and Systems.
-- **Scope:** Research and recommendations only. No repository code or document edits.
-- **Required output:** Navigation pattern and rationale; screen-by-screen interaction model; essential design tokens/components; accessibility/usability risks; must-have decisions versus optional polish.
-- **Constraints:** Respect the local-first Phase 1 scope. Do not propose fake controls or imply future AI/memory/integration features are active.
+- **Hermes:** Technical review received; verdict was *ready with changes*. Corrections incorporated: manual DI rather than Hilt, explicit transient-state guarantees, narrow terminal grammar/safety, and concrete CI/device verification expectations.
+- **Meta Muse:** UX review received and reconciled. Direction: adaptive navigation, sparse factual Home, draft-only disconnected Core, truthful Systems register, graphite visual language, and no fake controls/telemetry.
+- **Claude Free:** Optional bounded review; not required for approval and not scheduled as a blocker.
+- **ChatGPT:** Reconciled the reports into the Phase 1 blueprint and coordination records. Final verification of document commits remains in progress.
 
-### Claude Free — optional focused review
-- **Objective:** If available, challenge one bounded technical/security assumption in the Phase 1 blueprint.
-- **Scope:** A short review of terminal command safety and/or state restoration; do not request a full-repository review.
-- **Required output:** Concrete edge cases, evidence, severity, and proposed mitigation.
-- **Constraints:** Optional; never delay the review cycle or implementation schedule due to quota.
+### Project owner — approval required
 
-### ChatGPT — reconciliation
-- **Objective:** Reconcile reports, identify contradictions/missing requirements/unnecessary complexity, update blueprint and decision log, and prepare the owner approval checkpoint.
-- **Scope:** Documentation and coordination only until owner approval.
-- **Required output:** Final reconciled Phase 1 specification, decision rationale, prioritized task breakdown, acceptance checklist, and OpenCode handoff.
+Review `docs/phase-1-technical-blueprint.md`, `DECISIONS.md`, `TASKS.md`, and `PROJECT_STATUS.md` on `main`. Approve the Phase 1 scope explicitly or request amendments. Scope approval is not approval to merge future work; merge approval remains a separate gate.
+
+### OpenCode — no assignment yet
+
+Do not create a branch, edit application code, change dependencies, or begin implementation. After owner approval, ChatGPT will issue one bounded implementation assignment beginning with repository reconnaissance only.
 
 ## Return protocol
 
