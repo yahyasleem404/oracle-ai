@@ -13,7 +13,7 @@
 - **Implementation authorization:** Not granted.
 - **Active implementation branch:** None confirmed.
 - **Active implementation task:** None.
-- **Current blocker:** Publish/verify the reconciled review documents, then obtain explicit owner approval of the final Phase 1 scope.
+- **Current blocker:** Project-owner approval of the final Phase 1 scope.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -44,7 +44,7 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 
 ## Next action
 
-Publish and verify the reconciled blueprint, decision log, task board, and handoff. Then present the final Phase 1 scope for explicit owner approval. Claude Free remains optional and is not a blocker.
+Review the reconciled Phase 1 blueprint and approve the scope explicitly or request amendments. Claude Free remains optional and is not a blocker.
 
 ## Update discipline
 
