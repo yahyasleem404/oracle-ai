@@ -210,15 +210,15 @@ Only functional controls should appear interactive. Do not include API-key field
 
 ## 5. Design system and interaction quality
 
-Visual direction — **graphite-only for Phase 1**:
-- Deep graphite background `#0B100E` and surface `#151C19`.
-- Phosphor green `#69F0A3` for active/available/focus states; amber `#F2B84B` for incomplete connections and caution.
-- Neutral, high-contrast text; never rely on accent colors alone to communicate status.
-- Modern, readable typography; monospaced typography reserved primarily for terminal/system data.
-- Subtle retro-futurist character through typography, hierarchy, and restrained details—not scanlines behind text, fake boot sequences, glowing orbs, or animated telemetry.
-- Consistent spacing, shape, elevation, iconography, and component states.
-- No light/dark theme selector in Phase 1. Do not introduce a partial light theme; revisit a complete light/high-contrast option later.
-- Respect Android system bars, edge-to-edge behavior, keyboard insets, and accessibility settings.
+Visual direction — **green-on-black, terminal-inspired, minimal, with progressive disclosure** (D-016 supersedes D-010):
+- Use deep black / near-black surfaces and restrained phosphor green as the primary accent. The design-system implementer should choose and document exact accessible token values rather than assume a palette beyond this direction.
+- Keep secondary actions, settings, and advanced options hidden until relevant; prioritize the primary task and a calm, uncluttered workspace.
+- Use modern, readable typography; reserve monospaced typography for terminal-like data and selected technical details rather than rendering the entire app as a terminal.
+- ORACLE should feel like a polished portable personal-computing companion and coding agent, not a generic chatbot or a decorative hacker-terminal simulation. Natural-language interaction remains first-class.
+- Avoid scanlines behind text, fake telemetry, simulated boot sequences, glowing orbs, and gratuitous animations.
+- Define consistent spacing, shapes, iconography, component states, and restrained motion.
+- No light theme or theme selector in Phase 1.
+- Preserve accessible contrast, font scaling, semantic labels, focus/selected/disabled states, comfortable touch targets, system-bar handling, edge-to-edge behavior, and keyboard insets.
 
 Create reusable tokens/components only where there is actual reuse. Avoid building a large design-system framework before the first screens exist.
 
@@ -359,7 +359,7 @@ Keep each task in focused commits on a dedicated Phase 1 feature branch. Do not 
 ### Decisions resolved from review
 
 - **Navigation:** adaptive labelled bottom navigation on compact phone widths and a navigation rail on wider layouts; one Navigation Compose host.
-- **Theme:** graphite-only in Phase 1 with the specified green/amber accents; no theme selector. A complete light/high-contrast theme is deferred.
+- **Theme:** green-on-black, terminal-inspired, minimal, with progressive disclosure (D-016); no light theme or selector in Phase 1.
 - **Dependency injection:** manual dependency injection; defer Hilt.
 - **State restoration:** preserve small transient UI state through ordinary activity recreation where supported; do not promise process-death durability without persistence.
 - **Terminal:** fixed command registry and deliberately narrow single-command grammar; no shell, process execution, arbitrary dispatch, or speculative plugin framework.
