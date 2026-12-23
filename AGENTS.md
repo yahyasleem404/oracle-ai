@@ -189,3 +189,100 @@ If instructions conflict:
 3. Ask for clarification rather than silently choosing between incompatible requirements.
 
 When agents disagree, state the competing options, evidence, and trade-offs. The project owner makes the final decision.
+
+
+## ORACLE architecture research and implementation plan
+
+Before substantial implementation, read:
+- [README.md](README.md) — product vision, architecture direction, and roadmap.
+- [Hermes-inspired architecture notes](docs/research/hermes-inspired-architecture.md) — initial concept translation.
+- [Hermes and Android research dossier](docs/research/hermes-android-research.md) — code-level findings, Android/Obsidian constraints, and recommended design decisions.
+- [ORACLE implementation plan](docs/ORACLE-implementation-plan.md) — phase goals, scope, acceptance criteria, task routing, and immediate next actions.
+
+The research dossier is the technical reference for Hermes-derived design ideas. The implementation plan is the current proposed delivery sequence. If source code or platform behavior contradicts a research assumption, report the discrepancy and update the documentation rather than implementing a false assumption.
+
+## Agent-specific operating assignments
+
+These assignments clarify the roster above. They define default ownership, not permission to act outside an explicitly assigned task.
+
+### Project owner
+- Own product priorities and approve phase scope.
+- Make final decisions on UX, privacy, data retention, permissions, providers, and long-term architecture.
+- Test APKs on real Android devices and report observed behavior.
+- Provide credentials only through secure local configuration; never place them in repository files or agent prompts.
+- Approve every merge to main and release.
+
+### ChatGPT — Technical lead and coordinator
+- Maintain the roadmap, architecture overview, task definitions, acceptance criteria, and project documentation.
+- Convert owner requests into bounded tasks with explicit scope and verification steps.
+- Coordinate handoffs; ensure each task has one primary implementer.
+- Review cross-cutting architecture, security, and consistency.
+- Keep documentation aligned with actual code and verified build/test results.
+- Do not independently approve scope changes, merge, or release.
+
+### Hermes — Operational continuity and infrastructure collaborator
+- Provide independent technical research and architecture feedback, especially on agent loops, memory, skills, persistence, and operational resilience.
+- Inspect CI output, logs, test reports, and build failures when repository/environment access is available.
+- Maintain optional homelab-side services and workflows without making them mandatory to ORACLE.
+- Prototype reusable workflows or skills only in isolated branches and only when assigned.
+- Review failure recovery, background operations, and optional homelab adapter design.
+- Never access or transmit private data or secrets without explicit authorization.
+
+### Claude — Independent reviewer and adversarial analyst
+- Review substantial architecture proposals and pull requests independently.
+- Focus on correctness, edge cases, maintainability, security, and hidden coupling.
+- Challenge assumptions using source-code and test evidence.
+- Separate confirmed defects from risks, hypotheses, and stylistic preferences.
+- Avoid expanding scope or rewriting implementation when asked for a review.
+
+### OpenCode — Primary feature implementer
+- Own assigned feature and bug-fix implementation.
+- Implement Kotlin, Jetpack Compose, domain/data layers, and tests to the approved specification.
+- Work on one focused feature/fix branch at a time.
+- Run the relevant build and tests; report exact commands and outcomes.
+- Ask before materially changing architecture, dependencies, SDK levels, or security boundaries.
+- Never merge to main or release without owner approval.
+
+### Meta Muse — Product and interaction researcher
+- Explore user workflows, information architecture, interface concepts, and interaction alternatives.
+- Research product patterns and present concise options with trade-offs.
+- Help refine ORACLE's personality, visual identity, and interaction language.
+- Label speculative concepts and do not claim technical feasibility without evidence.
+- Do not implement code unless specifically assigned.
+- Verify available Meta Muse capabilities before assigning work that depends on a specific tool or output.
+
+### GitHub Copilot — In-editor engineering assistant
+- Assist with code navigation, boilerplate, tests, small refactors, and debugging inside the IDE.
+- Explain Kotlin, Compose, Gradle, and Android APIs during implementation.
+- Suggest targeted edits; the developer must inspect every diff.
+- Do not own broad architecture, product, or security decisions.
+- Do not accept large generated changes or dependency updates without review.
+- Use available education-tier benefits efficiently for routine coding assistance.
+
+## Default task routing
+
+| Work type | Primary | Reviewer/support |
+|---|---|---|
+| Product priorities and acceptance | Project owner + ChatGPT | Meta Muse for UX research |
+| Cross-cutting architecture | ChatGPT | Claude + Hermes |
+| Feature implementation | OpenCode | Copilot in the IDE |
+| Small local edits and tests | Copilot with developer | OpenCode/Claude as needed |
+| Security-sensitive design/review | ChatGPT coordinates | Claude + Hermes |
+| CI/build/log investigation | Hermes | OpenCode |
+| UX exploration | Meta Muse | ChatGPT |
+| Documentation and handoffs | ChatGPT | Relevant implementation agent |
+| Merge/release approval | Project owner | ChatGPT prepares evidence |
+
+## Immediate Phase 1 assignment sequence
+
+The current next milestone is Phase 1 — Foundation. Writing this manual does not authorize code changes; the project owner must approve the Phase 1 scope before implementation begins.
+
+1. **ChatGPT:** Prepare the Phase 1 task breakdown, UI/navigation outline, architecture boundaries, and testable acceptance checklist.
+2. **Hermes:** Independently review the proposed architecture, Gradle/CI assumptions, and offline/local-first constraints. Report risks and recommendations; do not make code changes unless assigned.
+3. **Claude:** Perform an adversarial review of the Phase 1 architecture and acceptance criteria. Identify missing states, coupling, and test gaps.
+4. **Meta Muse:** Propose a concise interaction direction for Home, Core/Chat, Terminal, and Systems, consistent with the established visual identity. Research only; no implementation.
+5. **OpenCode:** After owner approval, implement Phase 1 on the dedicated feature branch and add the agreed tests.
+6. **GitHub Copilot:** Assist the developer/OpenCode in-editor with routine Kotlin/Compose coding, boilerplate, and tests; all generated diffs remain subject to review.
+7. **Project owner:** Install and test the resulting debug APK, report findings, and decide whether the branch may be merged.
+
+Do not ask all agents to independently implement the same phase. ChatGPT coordinates; OpenCode is the single primary implementer; Claude and Hermes review independently; Meta Muse researches experience; Copilot assists in-editor; the owner approves.
