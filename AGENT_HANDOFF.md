@@ -6,9 +6,9 @@
 **Milestone:** Phase 1 — screen skeletons  
 **Coordinator:** ChatGPT  
 **Primary agent:** OpenCode  
-**Status:** IN PROGRESS  
+**Status:** IN REVIEW — implementation report received; awaiting owner/device acceptance  
 **Branch:** `feature/oracle-phase-1-foundation`  
-**Base:** Continue from the latest commit on this existing feature branch. The expected current implementation commit is `b8e28f5db1c1ec7c8772f40180730e05930c5701`. Inspect the branch HEAD and working tree before editing; do not overwrite or discard work.  
+**Implementation HEAD:** `e5d3e0dcdec0938ebc678346ad25bbbc46d7dcab` (implementation commit `16b520a9cac1230f6f8dc8fa53999bb495154e96`, followed by CI test-harness correction). CI run [#51430508621](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621) succeeded; artifact [#17705140474](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621/artifacts/17705140474). Do not add more implementation commits unless the coordinator assigns a specific review correction.  
 **Approved identity:** `com.yahyasleem.oracle` / display name `ORACLE`.
 
 ## Read first
@@ -30,6 +30,10 @@
 ORACLE is a portable, local-first personal-computing companion and coding agent, not a generic chatbot. Its accepted interface is deep black/near-black with restrained phosphor-green accents, minimal persistent chrome, selective monospace, and progressive disclosure. Natural-language interaction remains first-class.
 
 The owner has also established the intended distribution direction: open-source Android application for the official F-Droid repository (D-017). The exact license is not yet decided. Prefer FOSS-compatible dependencies; do not introduce proprietary tracking or analytics.
+
+## Review status and outstanding owner checks
+
+OpenCode's completion report was received and the pushed branch, changed files, final commit, and successful CI job were independently verified. Code review found that `OracleScreenSkeletonTest` and the revised `OracleNavigationTest` primarily exercise standalone policy/helper objects, not the production Compose UI or real NavController behavior. This limitation is disclosed in the report and must not be represented as direct UI/restoration coverage. Owner should install the APK and verify the four screens, Home shortcuts, Core draft retention across ordinary activity recreation, disabled send behavior/semantics, Terminal unavailable state, Systems device facts, font scaling, keyboard/insets, and compact/wide layouts. The task remains IN REVIEW until owner acceptance or a scoped correction.
 
 ## Objective
 
