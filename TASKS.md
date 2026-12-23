@@ -1,0 +1,40 @@
+# ORACLE — Task Board
+
+**Rule:** One active implementation task and one primary implementer at a time. Review and research tasks may run in parallel when they do not edit the same files.
+
+Statuses: `QUEUED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`, `CANCELLED`.
+
+## Current milestone — Phase 1 specification readiness
+
+| Priority | ID | Task | Owner | Status | Exit condition |
+|---|---|---|---|---|---|
+| P0 | P1-SPEC-01 | Review Phase 1 architecture, build assumptions, and local-first constraints | Hermes | QUEUED | Written findings using blueprint reviewer format |
+| P0 | P1-UX-01 | Recommend navigation and screen interaction direction | Meta Muse | QUEUED | Screen-by-screen recommendations and usability risks |
+| P1 | P1-SEC-01 | Focused second opinion on one high-risk Phase 1 boundary, if quota permits | Claude Free | QUEUED / OPTIONAL | Concise evidence-based findings; not a gate |
+| P0 | P1-SPEC-02 | Reconcile reviews; resolve contradictions and update blueprint/decision log | ChatGPT | QUEUED | Reconciled specification with explicit unresolved owner decisions |
+| P0 | P1-APPROVAL-01 | Approve final Phase 1 scope | Project owner | BLOCKED | Explicit owner approval recorded in conversation/project record |
+
+## Phase 1 implementation — not yet authorized
+
+Do not start these tasks, create an implementation branch, or change application code until P1-APPROVAL-01 is complete.
+
+| Priority | ID | Task | Owner | Status | Exit condition |
+|---|---|---|---|---|---|
+| P0 | P1-IMPL-01 | Repository reconnaissance: Gradle, SDK, app identity, existing code, CI | OpenCode | BLOCKED | Written baseline report; no architecture changes |
+| P0 | P1-IMPL-02 | Project/build foundation | OpenCode | BLOCKED | Clean debug build and justified dependency setup |
+| P0 | P1-IMPL-03 | Design foundation and app theme | OpenCode | BLOCKED | Reusable tokens/primitives used by actual screens |
+| P0 | P1-IMPL-04 | Four-destination navigation shell and state restoration | OpenCode | BLOCKED | Navigation and restoration tests pass |
+| P0 | P1-IMPL-05 | Home, Core, Terminal, Systems screen skeletons | OpenCode | BLOCKED | Truthful, accessible screens and empty/disconnected states |
+| P0 | P1-IMPL-06 | Local terminal parser, registry, handlers, bounded transcript | OpenCode | BLOCKED | Required command and safety tests pass |
+| P1 | P1-IMPL-07 | Lifecycle, keyboard, responsive layout, accessibility polish | OpenCode | BLOCKED | Test checklist and device review evidence |
+| P0 | P1-IMPL-08 | Unit/UI tests, lint, CI debug APK artifact | OpenCode | BLOCKED | Successful CI run with downloadable artifact |
+| P0 | P1-IMPL-09 | Independent implementation review and fixes | Hermes; Claude Free optional | BLOCKED | Findings resolved or explicitly accepted by owner |
+| P0 | P1-IMPL-10 | Physical-device acceptance and merge decision | Project owner | BLOCKED | Owner confirms acceptance and explicitly authorizes merge |
+
+## Task rules
+
+Every implementation task must specify objective, context, scope, exclusions, files/components likely affected, dependencies, acceptance criteria, branch, and required report. Split work when a task cannot be reviewed or verified independently.
+
+The task board is a status summary, not permission. A task marked queued or in progress does not override the owner's approval requirements.
+
+Update statuses only when supported by a report or repository evidence. Include issue/PR links when tasks are tracked in GitHub Issues.
