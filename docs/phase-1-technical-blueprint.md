@@ -301,7 +301,7 @@ Never place API keys, signing credentials, or local machine configuration in the
 - Open the keyboard in Core and Terminal; verify no obscured composer/input or unusable layout.
 - Test long terminal output and clear behavior.
 - Test with network disabled.
-- Check light/dark/system theme behavior if those modes are implemented.
+- Verify graphite palette contrast, font scaling, focus/selected/disabled states, and system-bar/keyboard inset behavior.
 - Inspect visual consistency, touch targets, text scaling, and scrolling.
 
 ## 9. Acceptance criteria — release gate for Phase 1
