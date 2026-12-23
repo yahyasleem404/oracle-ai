@@ -8,12 +8,12 @@
 
 ## Current state
 
-- **Overall status:** Phase 1 scope approved; repository reconnaissance complete; Android foundation not yet implemented.
+- **Overall status:** Phase 1 implementation underway; Android foundation complete and physically verified; design foundation active.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-02 project/build foundation assigned to OpenCode.
-- **Active implementation branch:** None confirmed.
-- **Active implementation task:** P1-IMPL-02 — Android/Gradle project bootstrap and reproducible CI debug build.
-- **Current blocker:** None for P1-IMPL-02. SDK/toolchain versions must be selected from stable, mutually compatible releases and justified in the implementation report.
+- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-03 green-on-black design foundation assigned to OpenCode.
+- **Active implementation branch:** `feature/oracle-phase-1-foundation`.
+- **Active implementation task:** P1-IMPL-03 — green-on-black design foundation and app theme.
+- **Current blocker:** None. P1-IMPL-02 passed CI verification and owner-confirmed physical-device installation/launch; branch remains unmerged.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -40,11 +40,11 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Independent technical review | Hermes report received and reconciled; Claude optional, not a gate | Hermes; ChatGPT |
 | UX recommendation | Meta Muse report received and reconciled | Meta Muse; ChatGPT |
 | Repository reconnaissance | Complete; report reviewed. OpenCode inspected an older snapshot, so coordination-file absence claims were corrected against current `main`. | OpenCode; ChatGPT |
-| Physical-device verification | Pending implementation | Project owner |
+| Physical-device verification | Complete: owner installed and launched the debug APK on an Android phone | Project owner |
 
 ## Next action
 
-P1-IMPL-01 is complete. ChatGPT has reviewed the report and verified the current repository state. Next: OpenCode implements P1-IMPL-02 on `feature/oracle-phase-1-foundation`, using the owner-approved application ID `com.yahyasleem.oracle`.
+P1-IMPL-01 is complete. ChatGPT has reviewed the report and verified the current repository state. P1-IMPL-02 is complete on `feature/oracle-phase-1-foundation` (CI run [#51379252215](https://github.com/yahyasleem404/oracle-ai/actions/runs/51379252215)); owner confirmed successful physical-device launch. Next: OpenCode implements P1-IMPL-03, the green-on-black progressive-disclosure design foundation. Do not merge without owner approval.
 
 ## Update discipline
 
