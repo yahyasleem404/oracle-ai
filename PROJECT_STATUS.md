@@ -10,10 +10,10 @@
 
 - **Overall status:** Phase 1 implementation underway; Android foundation, design system, and adaptive navigation are accepted.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-05 screen skeletons assigned to OpenCode.
+- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-05 screen skeletons pushed by OpenCode and under review.
 - **Active implementation branch:** `feature/oracle-phase-1-foundation`.
-- **Active implementation task:** P1-IMPL-05 — Home, Core, Terminal, and Systems screen skeletons.
-- **Current blocker:** None. P1-IMPL-04 passed implementation review, CI verification, and owner device acceptance. The feature branch remains unmerged.
+- **Current review task:** P1-IMPL-05 — Home, Core, Terminal, and Systems screen skeletons.
+- **Current blocker:** None. P1-IMPL-04 passed implementation review, CI verification, and owner device acceptance. P1-IMPL-05 is pushed at `e5d3e0dcdec0938ebc678346ad25bbbc46d7dcab`; CI run [#51430508621](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621) passed and artifact [#17705140474](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621/artifacts/17705140474) is available. Code review noted that several JVM guardrail tests exercise standalone helper objects rather than production Compose/NavController behavior. Physical-device review is still required. The feature branch remains unmerged.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -43,11 +43,11 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Android foundation (P1-IMPL-02) | Complete; CI and physical installation/launch verified | OpenCode; project owner |
 | Green-on-black design foundation (P1-IMPL-03) | Complete; CI and visual device review accepted | OpenCode; project owner |
 | Adaptive navigation shell (P1-IMPL-04) | Complete; 15 unit tests pass, CI succeeds, owner reports device test “so far so good” | OpenCode; ChatGPT; project owner |
-| Screen skeletons (P1-IMPL-05) | In progress | OpenCode |
+| Screen skeletons (P1-IMPL-05) | Implementation and CI complete; owner review pending | OpenCode; project owner |
 
 ## Next action
 
-OpenCode is assigned P1-IMPL-05 on `feature/oracle-phase-1-foundation`, continuing from navigation commit [`b8e28f5`](https://github.com/yahyasleem404/oracle-ai/commit/b8e28f5db1c1ec7c8772f40180730e05930c5701). Implement the four Phase 1 screen layouts according to sections 4–5 of the technical blueprint. Keep the terminal engine, AI connectivity, persistence, integrations, and later-phase capabilities out of scope. Do not merge or release without explicit owner approval.
+Project owner to install the P1-IMPL-05 debug APK and verify Home shortcuts, Core draft retention across ordinary activity recreation, disabled send semantics, Terminal's unavailable state, Systems device facts, font scaling, keyboard/insets, and compact/wide navigation. Review the helper-only JVM test limitation; request focused corrections if needed. Do not merge or release without explicit owner approval.
 
 ## Distribution direction
 
