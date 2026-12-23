@@ -59,7 +59,7 @@ This file records durable decisions. Proposals and unresolved questions belong i
 - **Source:** AGENTS.md; implementation plan.
 
 ### D-009 — Phase 1 is foundation-only
-- **Status:** Provisional pending final owner approval of Phase 1
+- **Status:** Accepted by explicit project-owner approval, 2026-12-23
 - **Decision:** Phase 1 covers app foundation, four-screen shell, local command terminal, truthful disconnected chat state, accessibility, tests, and debug CI build. It excludes live AI, persistent chat/memory, skills, integrations, arbitrary shell execution, voice, web search, and homelab connectivity.
 - **Rationale:** Establish a reliable shell without pulling later-phase complexity forward.
 - **Source:** docs/phase-1-technical-blueprint.md.
@@ -109,3 +109,11 @@ This file records durable decisions. Proposals and unresolved questions belong i
 - **Decision:** Phase 1 terminal accepts only one registered command per line, with no shell syntax, chaining, flags, redirection, arbitrary process execution, or reflection-based dispatch. Commands are `help`, `status`, `about`, and `clear`.
 - **Rationale and trade-offs:** A predictable local command interface is useful without inheriting the security and complexity of a general-purpose shell.
 - **Approval/evidence:** Hermes review and Phase 1 scope reconciliation.
+
+
+### D-014 — Phase 1 scope approval
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Decision:** The project owner approved the reconciled Phase 1 scope in the ORACLE command-centre conversation. The approval authorizes Phase 1 as documented, with work proceeding through bounded tasks and review gates.
+- **Rationale and trade-offs:** Establishes a clear implementation mandate while preserving owner authority over consequential changes, scope expansion, merges, and releases.
+- **Approval/evidence:** Explicit user message: “Approve Phase 1 scope.”
