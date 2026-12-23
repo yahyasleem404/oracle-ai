@@ -22,7 +22,7 @@ ORACLE is a portable Android Personal Intelligence System: a computer-like assis
 6. Inferred memory and skill changes are staged for review by default.
 7. No arbitrary code execution from skills in the initial implementation.
 8. No secrets in source control, logs, screenshots, or prompts to other agents.
-9. One primary implementer per task; independent review for substantial or security-sensitive work.
+9. One primary implementer per task; independent review for substantial or security-sensitive work, using available reviewers without creating a single-model bottleneck.
 10. No merge to main or release without project-owner approval.
 
 ## Phase roadmap
@@ -195,7 +195,7 @@ Acceptance:
 - Every phase has a written scope and acceptance criteria before implementation.
 - Every implementation task has one primary implementer.
 - Build and relevant tests run before review.
-- Claude or Hermes provides independent review for substantial changes when available.
+- Hermes and/or ChatGPT provide the dependable review path for substantial changes. Claude Free may provide an additional narrowly scoped second opinion when available, but is optional and never a release gate.
 - Security-sensitive changes require explicit review of permission and data-flow effects.
 - Changes are committed to focused branches with clear messages.
 - The project owner approves merges and releases.
@@ -226,12 +226,13 @@ Acceptance:
 - Review operational resilience, persistence, and failure recovery.
 - Never access or transmit private data/secrets without explicit authorization.
 
-### Claude — Independent reviewer and adversarial analyst
-- Review architecture proposals and substantial pull requests independently.
-- Focus on edge cases, correctness, maintainability, security, and hidden coupling.
-- Challenge assumptions with code/test evidence.
-- Distinguish confirmed defects from risks and preferences.
-- Avoid expanding scope or rewriting implementation unless assigned.
+### Claude Free — Opportunistic, narrowly scoped reviewer
+- Review one bounded design decision, diff, function, or security boundary at a time.
+- Focus on concrete edge cases, correctness risks, and hidden coupling.
+- Challenge assumptions with code/test evidence and distinguish defects from hypotheses or preferences.
+- Keep prompts short and self-contained; do not assign broad repository or whole-document reviews by default.
+- Treat free-tier availability as limited and unpredictable. Claude is optional, not a schedule-critical dependency or mandatory approval gate.
+- If unavailable, proceed with ChatGPT/Hermes review and defer Claude feedback rather than blocking the phase.
 
 ### OpenCode — Primary feature implementer
 - Own the main implementation tasks when assigned.
@@ -262,10 +263,10 @@ Acceptance:
 | Work type | Primary | Reviewer/support |
 |---|---|---|
 | Product direction and acceptance criteria | Project owner + ChatGPT | Meta Muse for experience research |
-| Architecture and cross-cutting design | ChatGPT | Claude + Hermes |
+| Architecture and cross-cutting design | ChatGPT | Hermes; Claude Free for a focused second opinion when available |
 | Feature implementation | OpenCode | Copilot for in-editor assistance |
 | Small local edits and tests | Copilot with developer | OpenCode/Claude as needed |
-| Security-sensitive design/review | ChatGPT coordinates | Claude + Hermes |
+| Security-sensitive design/review | ChatGPT coordinates | Hermes + ChatGPT; Claude Free for a targeted adversarial check when available |
 | CI/build/log investigation | Hermes | OpenCode |
 | UX exploration and product concepts | Meta Muse | ChatGPT |
 | Documentation and handoffs | ChatGPT | Relevant implementation agent |
@@ -295,7 +296,7 @@ Every completion report must state:
 1. Project owner reviews and approves this plan.
 2. ChatGPT creates the Phase 1 task breakdown and acceptance checklist.
 3. Hermes reviews the architecture and build/CI assumptions independently.
-4. Claude performs a short adversarial review of the Phase 1 architecture and proposed boundaries.
+4. If Claude Free quota is available, request one narrowly scoped adversarial check (for example, terminal command safety or state restoration). This is optional and must not delay Phase 1.
 5. Meta Muse proposes a concise Home/Chat/Terminal/Systems interaction direction; no implementation.
 6. OpenCode implements Phase 1 on a feature branch.
 7. Copilot assists with in-editor iteration and tests.
