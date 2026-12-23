@@ -6,7 +6,7 @@
 **Milestone:** Phase 1 — local terminal engine  
 **Coordinator:** ChatGPT  
 **Primary agent:** OpenCode  
-**Status:** READY FOR IMPLEMENTATION — owner has authorized progression after accepting P1-IMPL-05  
+**Status:** IN REVIEW — implementation submitted; independent review has open findings  
 **Branch:** `feature/oracle-phase-1-foundation`  
 **Starting branch HEAD:** `e5d3e0dcdec0938ebc678346ad25bbbc46d7dcab`  
 **Previous milestone:** P1-IMPL-05 accepted by the owner; CI run [#51430508621](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621) succeeded and artifact [#17705140474](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621/artifacts/17705140474) is available.  
@@ -108,3 +108,13 @@ Return:
 10. Deviations, risks, and remaining manual device checks.
 
 **Owner authority:** This assignment authorizes only P1-IMPL-06 within the scope above. It does not authorize merging, release, dependency/toolchain changes, or consequential architecture/security changes.
+
+
+## Implementation submission — review pending
+
+- Submitted commit: `82f1009d6d87db89027833b9692322c1bec35f80` (`terminal: add safe local command engine and UI`).
+- Branch comparison confirms exactly one commit beyond starting HEAD `e5d3e0dcdec0938ebc678346ad25bbbc46d7dcab`, with five changed files matching the report.
+- CI run [#51439498829](https://github.com/yahyasleem404/oracle-ai/actions/runs/51439498829) succeeded; debug APK artifact [#17708275702](https://github.com/yahyasleem404/oracle-ai/actions/runs/51439498829/artifacts/17708275702) is available.
+- Independent review findings to resolve: replace misleading “local shell” status wording with “local terminal”/“application command interpreter”; correct the transcript-bound test so it drives `TerminalEngine` through enough submissions to prove tail-bounding and per-entry bounds; catch ordinary `Exception` rather than `Throwable`; constrain the serialized `rememberSaveable` transcript payload so the saved-state bundle cannot approach/exceed Android's Binder transaction budget.
+- Do not start P1-IMPL-07 until these findings are resolved, the revised commit/CI are verified, and the owner completes device acceptance.
+- No merge or release is authorized.
