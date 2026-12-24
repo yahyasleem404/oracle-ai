@@ -1,26 +1,25 @@
 # ORACLE — Project Status
 
 **Last updated:** 2026-12-24
-**Project owner:** Repository owner  
-**Coordination lead:** ChatGPT  
-**Primary implementation agent:** OpenCode  
+**Project owner:** Repository owner
+**Coordination lead:** ChatGPT
+**Primary implementation agent:** OpenCode
 **Primary branch:** `main`
 
 ## Current state
 
-- **Overall status:** Phase 1 implementation is complete on `feature/oracle-phase-1-foundation`; P1-IMPL-10A and P1-IMPL-10A.1 are completed and accepted. The feature branch has not been merged into `main`, and no release has been made.
+- **Overall status:** Phase 1 implementation is on `feature/oracle-phase-1-foundation`; P1-IMPL-10A, P1-IMPL-10A.1, and P1-IMPL-10A.3 are complete, and P1-IMPL-10B architecture compliance is implementation-complete and CI-verified, awaiting independent review and owner acceptance. The feature branch has not been merged into `main`, and no release has been made.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** No implementation task is currently authorized. P1-IMPL-10B (architecture compliance) is the proposed next task and requires separate explicit owner authorization. P1-IMPL-10C (quality and verification) is planned but not started or authorized.
+- **Implementation authorization:** No implementation task is currently authorized. P1-IMPL-10B implementation is complete and under review; P1-IMPL-10C (quality and verification) is planned but not started or authorized.
 - **Active implementation branch:** `feature/oracle-phase-1-foundation`.
-- **Active implementation task:** None.
-- **Current blocker:** None for the completed documentation and implementation closure. Final physical-device verification of the P1-IMPL-10A/10A.1 state and the owner's merge decision remain outstanding owner acceptance steps.
-- **Latest CI-verified branch commit before this documentation correction:** `338ee447a232734c5f763450ca609f297a344022` — P1-IMPL-10A.3, documentation-only; it did not change application source.
-- **Latest source implementation-changing commit:** `d962fb2ab1fc42c144e4e8dac20661760e05484d`; the application source in the APK below is unchanged by the later documentation-only commits.
-- **Latest verified CI run:** [#51641158053](https://github.com/yahyasleem404/oracle-ai/actions/runs/51641158053) — completed successfully for exact commit `338ee447a232734c5f763450ca609f297a344022`. Unit tests, lint, debug APK assembly, and artifact upload all succeeded.
-- **Latest verified artifact:** [#17791350236](https://github.com/yahyasleem404/oracle-ai/actions/runs/51641158053/artifacts/17791350236), `oracle-debug-apk`, 9,573,998 bytes; SHA-256 `bf275d86ad7cd6697c5e5565a95515acaad25209a2ecaa685df00c335a93e7bb`.
-- **Latest verified checks:** CI unit-test, lint, debug APK assembly, and upload steps all passed. The established test baseline is 36 passing JVM tests; lint reported 0 errors and 18 existing warnings.
+- **Active implementation task:** None. P1-IMPL-10B implementation is complete; independent review is pending.
+- **Current blocker:** None in implementation. Independent review of P1-IMPL-10B, physical-device verification, and the owner's merge decision remain outstanding review/acceptance steps.
+- **Latest CI-verified implementation commit:** `5d2c1089b7a121f38cb4dede17004813dfa4bdd2` — P1-IMPL-10B architecture compliance.
+- **Latest verified CI run:** [#51645499156](https://github.com/yahyasleem404/oracle-ai/actions/runs/51645499156) — succeeded for exact implementation commit `5d2c1089b7a121f38cb4dede17004813dfa4bdd2`. Unit tests, lint, debug APK assembly, and artifact upload all succeeded.
+- **Latest verified artifact:** [#17792122908](https://github.com/yahyasleem404/oracle-ai/actions/runs/51645499156/artifacts/17792122908), `oracle-debug-apk`, 9,580,106 bytes.
+- **Latest verified checks:** 47 JVM unit tests passed; lint succeeded with 0 errors and 24 warnings (18 prior warnings plus 6 Lifecycle dependency-update notices); debug APK assembly succeeded.
 
-The repository documentation describes intended functionality. Do not treat planned capabilities as implemented. P1-IMPL-10B and P1-IMPL-10C have not started.
+The repository documentation describes intended functionality. Do not treat planned capabilities as implemented. P1-IMPL-10C has not started.
 
 ## Current source of truth
 
@@ -55,7 +54,8 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Independent implementation review (P1-IMPL-09) | Complete; findings addressed through P1-IMPL-10A and P1-IMPL-10A.1 | Hermes; Claude Free optional; ChatGPT |
 | Design compliance and documentation reconciliation (P1-IMPL-10A) | Complete at `5b5177b40f068e1e36c6bc1a2a43e090c1390e0f`; Systems progressive disclosure restored and verified | OpenCode; project owner |
 | Verification and documentation closure (P1-IMPL-10A.1) | Complete at `d962fb2ab1fc42c144e4e8dac20661760e05484d` with report closure at `6c018deee54b8aa9d09d5cea6ba749d0563c7df7`; lint added to CI, documentation reconciled, 36 tests/lint/debug APK verified | OpenCode; project owner |
-| Architecture compliance (P1-IMPL-10B) | Planned; not started or authorized | TBD after owner authorization |
+| Final documentation consistency fix (P1-IMPL-10A.3) | Complete at `338ee447a232734c5f763450ca609f297a344022`; documentation-only correction | OpenCode; project owner |
+| Architecture compliance (P1-IMPL-10B) | Implementation complete and CI-verified at `5d2c1089b7a121f38cb4dede17004813dfa4bdd2`; 47 JVM tests, lint 0 errors/24 warnings, debug APK/artifact verified; independent review and owner acceptance pending | OpenCode; review pending |
 | Quality and verification (P1-IMPL-10C) | Planned; not started or authorized | TBD after owner authorization |
 | Physical-device acceptance and merge decision (P1-IMPL-10) | Outstanding owner acceptance step | Project owner |
 
@@ -82,9 +82,19 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 - **Scope:** Documentation-only correction to Phase 1 dependency-injection wording and commit/CI status references. No application source, dependencies, build configuration, or CI workflow changed.
 - **Verification:** CI run [#51641158053](https://github.com/yahyasleem404/oracle-ai/actions/runs/51641158053) passed for the exact commit, including unit tests, lint, debug APK assembly, and artifact upload. Artifact [#17791350236](https://github.com/yahyasleem404/oracle-ai/actions/runs/51641158053/artifacts/17791350236) was produced successfully.
 
+## P1-IMPL-10B — architecture compliance
+
+- **Status:** IMPLEMENTATION COMPLETE — IN REVIEW (independent review and owner acceptance pending)
+- **Implementation commit:** `5d2c1089b7a121f38cb4dede17004813dfa4bdd2`
+- **Scope:** Added a small explicit application-level manual dependency container, moved Core draft state and Terminal state/command coordination into `CoreViewModel` and `TerminalViewModel` with immutable UI state and `StateFlow`, wired lifecycle-aware collection through the existing single NavHost, preserved bounded saved-state restoration, and added meaningful JVM ViewModel/container tests.
+- **Dependencies:** AndroidX Lifecycle `2.8.7` (`lifecycle-viewmodel-compose` and `lifecycle-runtime-compose`) only; no Hilt, Koin, or later-phase libraries.
+- **Verification:** CI run [#51645499156](https://github.com/yahyasleem404/oracle-ai/actions/runs/51645499156) passed for the exact implementation commit: 47 JVM tests, lint 0 errors/24 warnings, debug APK assembly, and artifact upload. Artifact [#17792122908](https://github.com/yahyasleem404/oracle-ai/actions/runs/51645499156/artifacts/17792122908), 9,580,106 bytes.
+- **Report:** `P1-IMPL-10B-oracle-architecture-compliance-report.md`.
+- **Limitation:** Compose UI, TalkBack, and physical-device behavior were not tested automatically; manual device verification remains an owner acceptance step. Existing unrelated lint warnings plus new Lifecycle version notices were not suppressed.
+
 ## Next action
 
-No implementation task is currently authorized. Return these reconciled documents for owner review. If the owner authorizes it, start **P1-IMPL-10B — architecture compliance** as a separately scoped task. P1-IMPL-10C remains planned and is not authorized. Do not merge into `main`, create a release, or begin Phase 2 without explicit owner approval.
+No implementation task is currently authorized. Return the P1-IMPL-10B report and branch state for independent read-only review and owner review before any merge decision. P1-IMPL-10C remains planned and is not authorized. Do not merge into `main`, create a release, or begin Phase 2 without explicit owner approval.
 
 ## Update discipline
 
