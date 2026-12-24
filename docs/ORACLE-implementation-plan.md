@@ -35,7 +35,7 @@ Scope:
 - Kotlin, Jetpack Compose, Material 3, Navigation Compose.
 - Establish agreed Gradle/SDK/toolchain versions and build configuration.
 - Create the Home, Core/Chat, Terminal, and Systems sections.
-- Implement the visual system: graphite surfaces, phosphor green/amber accents, restrained retro-futurist details, readable typography.
+- Implement the visual system: D-016 green-on-black surfaces, restrained phosphor-green accents, progressive disclosure, and readable typography.
 - Build a local command router with help, status, about, clear, and placeholder commands.
 - Create disconnected chat UI states; do not imply AI is connected.
 - Establish package boundaries and baseline diagnostics.

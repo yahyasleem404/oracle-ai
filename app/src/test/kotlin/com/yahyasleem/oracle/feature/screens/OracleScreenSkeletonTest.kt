@@ -49,6 +49,20 @@ class OracleScreenSkeletonTest {
     }
 
     @Test
+    fun systemsDisclosures_startCollapsedAndToggleProductionState() {
+        val sections = SystemsDisclosurePolicy.initialSections
+        assertEquals(
+            listOf("Device", "Intelligence", "Integrations", "Appearance", "About"),
+            sections.map { it.title },
+        )
+        assertTrue(sections.all { !it.expanded })
+        sections.forEach { section ->
+            assertTrue(toggleSystemsDisclosure(section.expanded))
+            assertFalse(toggleSystemsDisclosure(true))
+        }
+    }
+
+    @Test
     fun systemsRegister_hasOnlyTruthySections() {
         assertEquals(
             listOf("Device", "Intelligence", "Integrations", "Appearance", "About"),
@@ -83,6 +97,18 @@ object TerminalSkeletonPolicy {
     const val hasCommandExecution: Boolean = false
     val reservedCommands = listOf("help", "status", "about", "clear")
 }
+
+object SystemsDisclosurePolicy {
+    val initialSections = listOf(
+        DisclosureSection("Device", false),
+        DisclosureSection("Intelligence", false),
+        DisclosureSection("Integrations", false),
+        DisclosureSection("Appearance", false),
+        DisclosureSection("About", false),
+    )
+}
+
+class DisclosureSection(val title: String, val expanded: Boolean)
 
 object SystemsSkeletonPolicy {
     val sections = listOf("Device", "Intelligence", "Integrations", "Appearance", "About")

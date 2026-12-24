@@ -29,6 +29,7 @@ Phase 1 scope is approved. P1-IMPL-01 is complete. The report was reviewed; its 
 | P1 | P1-IMPL-07 | Lifecycle, keyboard, responsive layout, accessibility polish | OpenCode | BLOCKED | Test checklist and device review evidence |
 | P0 | P1-IMPL-08 | Unit/UI tests, lint, CI debug APK artifact | OpenCode | BLOCKED | Successful CI run with downloadable artifact |
 | P0 | P1-IMPL-09 | Independent implementation review and fixes | Hermes; Claude Free optional | BLOCKED | Findings resolved or explicitly accepted by owner |
+| P0 | P1-IMPL-10A | Design compliance and documentation reconciliation | OpenCode | IMPLEMENTATION COMPLETE | Systems uses progressive disclosure; D-016/D-017 and relevant handoff docs are reconciled; 37 JVM tests pass, lint has 0 errors, and debug APK builds; commit/report pending |
 | P0 | P1-IMPL-10 | Physical-device acceptance and merge decision | Project owner | BLOCKED | Owner confirms acceptance and explicitly authorizes merge |
 
 ## Task rules

@@ -9,13 +9,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.yahyasleem.oracle.R
+import com.yahyasleem.oracle.ui.designsystem.OracleDisclosure
 import com.yahyasleem.oracle.ui.designsystem.OracleTheme
 import com.yahyasleem.oracle.ui.designsystem.OracleTypography
+
+internal fun toggleSystemsDisclosure(expanded: Boolean): Boolean = !expanded
 
 @Composable
 fun SystemsScreen(modifier: Modifier = Modifier) {
@@ -23,6 +30,11 @@ fun SystemsScreen(modifier: Modifier = Modifier) {
     val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
     val appVersion = packageInfo.versionName ?: "unknown"
     val spacing = OracleTheme.spacing
+    var deviceExpanded by rememberSaveable { mutableStateOf(false) }
+    var intelligenceExpanded by rememberSaveable { mutableStateOf(false) }
+    var integrationsExpanded by rememberSaveable { mutableStateOf(false) }
+    var appearanceExpanded by rememberSaveable { mutableStateOf(false) }
+    var aboutExpanded by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -33,7 +45,18 @@ fun SystemsScreen(modifier: Modifier = Modifier) {
     ) {
         ScreenHeader(title = stringResource(R.string.nav_systems), status = stringResource(R.string.systems_status))
 
-        ScreenCard(title = stringResource(R.string.systems_device_title)) {
+        ScreenCard(title = "Overview") {
+            RegisterLine("App", "ORACLE")
+            RegisterLine("Version", appVersion)
+            RegisterLine("Provider", "Not connected")
+            RegisterLine("Appearance", "D-016 green on black")
+        }
+
+        OracleDisclosure(
+            title = stringResource(R.string.systems_device_title),
+            expanded = deviceExpanded,
+            onToggle = { deviceExpanded = toggleSystemsDisclosure(deviceExpanded) },
+        ) {
             RegisterLine("App", "ORACLE")
             RegisterLine("Version", appVersion)
             RegisterLine("Package", context.packageName)
@@ -41,24 +64,40 @@ fun SystemsScreen(modifier: Modifier = Modifier) {
             RegisterLine("Device", "${Build.MANUFACTURER} ${Build.MODEL}".trim())
         }
 
-        ScreenCard(title = stringResource(R.string.systems_intelligence_title)) {
+        OracleDisclosure(
+            title = stringResource(R.string.systems_intelligence_title),
+            expanded = intelligenceExpanded,
+            onToggle = { intelligenceExpanded = toggleSystemsDisclosure(intelligenceExpanded) },
+        ) {
             RegisterLine("Provider", "Not connected")
             RegisterLine("Model", "Not configured")
             RegisterLine("Memory", "Unavailable in this phase")
             RegisterLine("Skills", "Unavailable in this phase")
         }
 
-        ScreenCard(title = stringResource(R.string.systems_integrations_title)) {
+        OracleDisclosure(
+            title = stringResource(R.string.systems_integrations_title),
+            expanded = integrationsExpanded,
+            onToggle = { integrationsExpanded = toggleSystemsDisclosure(integrationsExpanded) },
+        ) {
             RegisterLine("Obsidian", "Planned — not available")
             RegisterLine("Other integrations", "Planned — not available")
         }
 
-        ScreenCard(title = stringResource(R.string.systems_appearance_title)) {
+        OracleDisclosure(
+            title = stringResource(R.string.systems_appearance_title),
+            expanded = appearanceExpanded,
+            onToggle = { appearanceExpanded = toggleSystemsDisclosure(appearanceExpanded) },
+        ) {
             RegisterLine("Appearance", "D-016 green on black")
             RegisterLine("Theme selector", "Not present")
         }
 
-        ScreenCard(title = stringResource(R.string.systems_about_title)) {
+        OracleDisclosure(
+            title = stringResource(R.string.systems_about_title),
+            expanded = aboutExpanded,
+            onToggle = { aboutExpanded = toggleSystemsDisclosure(aboutExpanded) },
+        ) {
             Text(
                 text = stringResource(R.string.systems_about_message),
                 style = OracleTypography.bodyMedium,

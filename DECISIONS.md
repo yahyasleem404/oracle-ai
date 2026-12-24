@@ -83,7 +83,7 @@ This file records durable decisions. Proposals and unresolved questions belong i
 
 
 ### D-010 — Graphite-only Phase 1 visual foundation
-- **Status:** Accepted
+- **Status:** Superseded by D-016
 - **Date:** 2026-12-23
 - **Decision:** Phase 1 uses a graphite-only interface with phosphor green and amber as restrained functional accents. No light-theme selector or partial light theme is included.
 - **Rationale and trade-offs:** Prioritize a coherent, polished essential interface. Accessibility remains mandatory through contrast, typography, font scaling, semantic labels, focus states, and non-color status cues. A complete light/high-contrast theme can be considered in a later phase.
@@ -126,3 +126,19 @@ This file records durable decisions. Proposals and unresolved questions belong i
 - **Rationale and trade-offs:** Establishes a stable, project-specific package identity for installation, future distribution, and source organization.
 - **Consequences:** Use `com.yahyasleem.oracle` consistently for the initial Android app namespace and application ID. Do not substitute another package identity during bootstrap.
 - **Approval/evidence:** Explicit project-owner confirmation in the ORACLE command-centre conversation, 2026-12-23.
+
+### D-016 — ORACLE green-on-black progressive-disclosure interface
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Decision:** The ORACLE interface uses a clean green-on-black terminal-inspired visual language: deep black surfaces, restrained phosphor-green accents, minimal persistent chrome, and progressive disclosure. Essential information is presented first; secondary information is revealed through deliberate interaction.
+- **Rationale and trade-offs:** This direction provides a calm, readable, distinctive interface and reduces persistent complexity. Accessibility, contrast, font scaling, semantics, focus, and touch targets remain mandatory. Decorative effects, scanlines, fake telemetry, and simulated boot sequences are excluded.
+- **Consequences:** D-016 supersedes D-010's graphite-only visual direction for implementation. It does not authorize AI execution, integrations, or later-phase capabilities.
+- **Approval/evidence:** Explicit project-owner direction in the ORACLE command-centre conversation, 2026-12-23.
+
+### D-017 — Open-source distribution through F-Droid
+- **Status:** Accepted project direction
+- **Date:** 2026-12-23
+- **Decision:** ORACLE is intended to be open-source and distributed through the official F-Droid repository. Prefer FOSS-compatible dependencies and avoid proprietary tracking or analytics.
+- **Rationale and trade-offs:** Public source, user control, inspectability, and a FOSS-oriented distribution model align with ORACLE's local-first identity.
+- **Consequences:** The specific open-source license remains undecided and requires separate project-owner authorization before public release.
+- **Approval/evidence:** Explicit project-owner direction in the ORACLE command-centre conversation, 2026-12-23.

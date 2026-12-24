@@ -203,21 +203,21 @@ Organize the page into a compact subsystem register:
 - **Device:** app version/build and local device/app information genuinely available.
 - **Intelligence:** AI provider, model access, memory, and skills, labelled accurately as unavailable in Phase 1 or not configured.
 - **Integrations:** Obsidian and other integrations, labelled planned/not available in this phase.
-- **Appearance:** show the current graphite appearance; no theme selector in Phase 1.
+- **Appearance:** show the current D-016 green-on-black appearance; no theme selector in Phase 1.
 - **About:** app identity, version, and concise project information.
 
 Only functional controls should appear interactive. Do not include API-key fields, fake connection buttons, nonfunctional toggles, or settings that appear to change capabilities but do nothing.
 
 ## 5. Design system and interaction quality
 
-Visual direction — **graphite-only for Phase 1**:
-- Deep graphite background `#0B100E` and surface `#151C19`.
-- Phosphor green `#69F0A3` for active/available/focus states; amber `#F2B84B` for incomplete connections and caution.
+Visual direction — **D-016 green-on-black progressive-disclosure interface**:
+- Deep near-black surfaces with restrained phosphor-green accents.
+- Essential information presented first; secondary information revealed through deliberate interaction.
 - Neutral, high-contrast text; never rely on accent colors alone to communicate status.
 - Modern, readable typography; monospaced typography reserved primarily for terminal/system data.
-- Subtle retro-futurist character through typography, hierarchy, and restrained details—not scanlines behind text, fake boot sequences, glowing orbs, or animated telemetry.
+- Minimal terminal-inspired character through typography and hierarchy—not scanlines behind text, fake boot sequences, glowing orbs, or animated telemetry.
 - Consistent spacing, shape, elevation, iconography, and component states.
-- No light/dark theme selector in Phase 1. Do not introduce a partial light theme; revisit a complete light/high-contrast option later.
+- No light/dark theme selector in Phase 1.
 - Respect Android system bars, edge-to-edge behavior, keyboard insets, and accessibility settings.
 
 Create reusable tokens/components only where there is actual reuse. Avoid building a large design-system framework before the first screens exist.
@@ -301,7 +301,7 @@ Never place API keys, signing credentials, or local machine configuration in the
 - Open the keyboard in Core and Terminal; verify no obscured composer/input or unusable layout.
 - Test long terminal output and clear behavior.
 - Test with network disabled.
-- Verify graphite palette contrast, font scaling, focus/selected/disabled states, and system-bar/keyboard inset behavior.
+- Verify green-on-black palette contrast, font scaling, focus/selected/disabled states, and system-bar/keyboard inset behavior.
 - Inspect visual consistency, touch targets, text scaling, and scrolling.
 
 ## 9. Acceptance criteria — release gate for Phase 1
@@ -359,7 +359,7 @@ Keep each task in focused commits on a dedicated Phase 1 feature branch. Do not 
 ### Decisions resolved from review
 
 - **Navigation:** adaptive labelled bottom navigation on compact phone widths and a navigation rail on wider layouts; one Navigation Compose host.
-- **Theme:** graphite-only in Phase 1 with the specified green/amber accents; no theme selector. A complete light/high-contrast theme is deferred.
+- **Theme:** D-016 green-on-black progressive-disclosure interface; no theme selector or light theme.
 - **Dependency injection:** manual dependency injection; defer Hilt.
 - **State restoration:** preserve small transient UI state through ordinary activity recreation where supported; do not promise process-death durability without persistence.
 - **Terminal:** fixed command registry and deliberately narrow single-command grammar; no shell, process execution, arbitrary dispatch, or speculative plugin framework.

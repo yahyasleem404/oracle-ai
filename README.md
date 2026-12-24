@@ -40,7 +40,7 @@ The initial navigation is planned around four areas:
 | **Terminal** | A command-oriented interface to inspect and operate ORACLE's own capabilities |
 | **Systems** | Provider configuration, skills, memory controls, integrations, appearance, and diagnostics |
 
-The interface should combine a restrained retro-futurist identity with modern readability: deep graphite surfaces, phosphor green and amber accents, subtle optional CRT details, monospaced terminal typography, and comfortable chat typography. Effects must never compromise legibility or performance.
+The interface uses the accepted D-016 green-on-black terminal-inspired identity: deep near-black surfaces, restrained phosphor-green accents, progressive disclosure, modern readable typography, and selective monospace for technical information. Decorative effects must never compromise legibility or performance.
 
 ## Planned capabilities
 

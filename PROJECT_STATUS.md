@@ -8,12 +8,12 @@
 
 ## Current state
 
-- **Overall status:** Phase 1 scope approved; repository reconnaissance complete; Android foundation not yet implemented.
+- **Overall status:** Phase 1 implementation exists on the feature branch; P1-IMPL-10A is in progress.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-02 project/build foundation assigned to OpenCode.
-- **Active implementation branch:** None confirmed.
-- **Active implementation task:** P1-IMPL-02 — Android/Gradle project bootstrap and reproducible CI debug build.
-- **Current blocker:** None for P1-IMPL-02. SDK/toolchain versions must be selected from stable, mutually compatible releases and justified in the implementation report.
+- **Implementation authorization:** P1-IMPL-10A is authorized for Systems progressive disclosure and documentation reconciliation only.
+- **Active implementation branch:** `feature/oracle-phase-1-foundation`.
+- **Active implementation task:** P1-IMPL-10A — design compliance and documentation reconciliation.
+- **Current blocker:** None reported.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -42,9 +42,15 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Repository reconnaissance | Complete; report reviewed. OpenCode inspected an older snapshot, so coordination-file absence claims were corrected against current `main`. | OpenCode; ChatGPT |
 | Physical-device verification | Pending implementation | Project owner |
 
+## P1-IMPL-10A — design compliance and documentation reconciliation
+
+- **Status:** IMPLEMENTATION COMPLETE — verification passed; commit pending
+- **Scope:** Restored progressive disclosure on Systems using `OracleDisclosure`, preserved essential overview information, reconciled D-016/D-017 decisions, and updated relevant implementation-branch documentation.
+- **Exclusions:** No MVVM, DI, dependency, product-feature, merge, release, license, or Phase 2 changes.
+
 ## Next action
 
-P1-IMPL-01 is complete. ChatGPT has reviewed the report and verified the current repository state. Next: OpenCode implements P1-IMPL-02 on `feature/oracle-phase-1-foundation`, using the owner-approved application ID `com.yahyasleem.oracle`.
+P1-IMPL-10A implementation is complete on `feature/oracle-phase-1-foundation`: Systems uses progressive disclosure, D-016/D-017 documentation is reconciled, 37 JVM tests pass, lint reports 0 errors, and the debug APK assembles. The remaining step is final commit/report; do not merge, release, begin P1-IMPL-10B, or change Phase 2 scope.
 
 ## Update discipline
 
