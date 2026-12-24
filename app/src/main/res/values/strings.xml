@@ -24,6 +24,7 @@
     <string name="core_composer_title">Draft</string>
     <string name="core_composer_placeholder">Write a draft…</string>
     <string name="core_draft_note">Draft is retained through ordinary activity recreation.</string>
+    <string name="core_draft_limit">Draft limit reached. Extra text was not added.</string>
     <string name="core_send_disabled">Send — unavailable</string>
     <string name="core_send_explanation">Send disabled because no AI provider is connected</string>
 
@@ -44,7 +45,12 @@
     <string name="systems_integrations_title">Integrations</string>
     <string name="systems_appearance_title">Appearance</string>
     <string name="systems_about_title">About</string>
+    <string name="systems_provider_not_connected">Not connected</string>
+    <string name="systems_appearance_value">Green on black</string>
     <string name="systems_about_message">ORACLE is an Android-first, local-first personal-computing companion. This phase provides navigation, screen structure, and truthful local status only.</string>
+
+    <string name="disclosure_expanded">Expanded</string>
+    <string name="disclosure_collapsed">Collapsed</string>
 
     <string name="details_title">Technical details</string>
     <string name="details_identity">Application identity: com.yahyasleem.oracle</string>

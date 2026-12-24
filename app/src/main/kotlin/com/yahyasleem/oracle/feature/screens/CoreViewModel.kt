@@ -2,6 +2,8 @@ package com.yahyasleem.oracle.feature.screens
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import java.text.BreakIterator
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,6 +18,21 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 const val CORE_MAX_DRAFT_LENGTH = 4_000
 
+/**
+ * Truncates without splitting a grapheme cluster such as an emoji surrogate
+ * pair or a base character plus combining marks.
+ */
+internal fun truncateCoreDraft(
+    draft: String,
+    maxLength: Int = CORE_MAX_DRAFT_LENGTH,
+): String {
+    if (draft.length <= maxLength) return draft
+    val iterator = BreakIterator.getCharacterInstance(Locale.ROOT)
+    iterator.setText(draft)
+    val end = iterator.preceding(maxLength + 1)
+    return if (end <= 0) "" else draft.substring(0, end)
+}
+
 /** Immutable state for the disconnected Phase 1 Core composer. */
 data class CoreUiState(
     val draft: String = "",
@@ -26,14 +43,13 @@ class CoreViewModel(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
         CoreUiState(
-            draft = savedStateHandle.get<String>(KEY_DRAFT).orEmpty()
-                .take(CORE_MAX_DRAFT_LENGTH),
+            draft = truncateCoreDraft(savedStateHandle.get<String>(KEY_DRAFT).orEmpty()),
         ),
     )
     val uiState: StateFlow<CoreUiState> = _uiState.asStateFlow()
 
     fun onDraftChange(draft: String) {
-        val boundedDraft = draft.take(CORE_MAX_DRAFT_LENGTH)
+        val boundedDraft = truncateCoreDraft(draft)
         if (_uiState.value.draft == boundedDraft) return
         savedStateHandle[KEY_DRAFT] = boundedDraft
         _uiState.value = CoreUiState(draft = boundedDraft)
