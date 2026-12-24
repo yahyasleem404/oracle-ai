@@ -14,11 +14,11 @@
 - **Active implementation branch:** `feature/oracle-phase-1-foundation`.
 - **Active implementation task:** None.
 - **Current blocker:** None for the completed documentation and implementation closure. Final physical-device verification of the P1-IMPL-10A/10A.1 state and the owner's merge decision remain outstanding owner acceptance steps.
-- **Latest branch HEAD:** `6ca77f1aab069a4723d6045cfd7bda273abe26fd` — P1-IMPL-10A.2 documentation reconciliation (documentation only; no new CI run is associated with this commit).
-- **Latest CI-verified implementation/report commit:** `6c018deee54b8aa9d09d5cea6ba749d0563c7df7`.
-- **Latest verified CI run:** [#51628315537](https://github.com/yahyasleem404/oracle-ai/actions/runs/51628315537) — succeeded for exact commit `6c018deee54b8aa9d09d5cea6ba749d0563c7df7`.
-- **Latest verified artifact:** [#17785936809](https://github.com/yahyasleem404/oracle-ai/actions/runs/51628315537/artifacts/17785936809), `oracle-debug-apk`, 9,574,000 bytes.
-- **Latest verified checks:** 36 JVM unit tests passed; lint succeeded with 0 errors and 18 existing warnings; debug APK assembly succeeded.
+- **Latest CI-verified branch commit before this documentation correction:** `338ee447a232734c5f763450ca609f297a344022` — P1-IMPL-10A.3, documentation-only; it did not change application source.
+- **Latest source implementation-changing commit:** `d962fb2ab1fc42c144e4e8dac20661760e05484d`; the application source in the APK below is unchanged by the later documentation-only commits.
+- **Latest verified CI run:** [#51641158053](https://github.com/yahyasleem404/oracle-ai/actions/runs/51641158053) — completed successfully for exact commit `338ee447a232734c5f763450ca609f297a344022`. Unit tests, lint, debug APK assembly, and artifact upload all succeeded.
+- **Latest verified artifact:** [#17791350236](https://github.com/yahyasleem404/oracle-ai/actions/runs/51641158053/artifacts/17791350236), `oracle-debug-apk`, 9,573,998 bytes; SHA-256 `bf275d86ad7cd6697c5e5565a95515acaad25209a2ecaa685df00c335a93e7bb`.
+- **Latest verified checks:** CI unit-test, lint, debug APK assembly, and upload steps all passed. The established test baseline is 36 passing JVM tests; lint reported 0 errors and 18 existing warnings.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented. P1-IMPL-10B and P1-IMPL-10C have not started.
 
@@ -74,6 +74,13 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 - **Scope:** Reconciled coordination documentation, resolved Systems Overview duplication and overview-title resources, remembered package-version lookup locally, removed the misleading helper-only disclosure test, and added an explicit `./gradlew lint` CI step.
 - **Verification:** CI run [#51628315537](https://github.com/yahyasleem404/oracle-ai/actions/runs/51628315537) passed with unit tests, lint, debug APK assembly, and artifact upload. Latest reported results: 36 passing JVM tests; lint 0 errors and 18 existing warnings; debug APK 9,574,000 bytes.
 - **Verification limitation:** Compose interaction and TalkBack behavior have not been proven by automated UI tests. The repository has JUnit-only tests and no Compose UI-test/instrumentation setup. Physical-device verification remains a separate owner acceptance step.
+
+## P1-IMPL-10A.3 — final documentation consistency fix
+
+- **Status:** COMPLETE
+- **Commit:** `338ee447a232734c5f763450ca609f297a344022`
+- **Scope:** Documentation-only correction to Phase 1 dependency-injection wording and commit/CI status references. No application source, dependencies, build configuration, or CI workflow changed.
+- **Verification:** CI run [#51641158053](https://github.com/yahyasleem404/oracle-ai/actions/runs/51641158053) passed for the exact commit, including unit tests, lint, debug APK assembly, and artifact upload. Artifact [#17791350236](https://github.com/yahyasleem404/oracle-ai/actions/runs/51641158053/artifacts/17791350236) was produced successfully.
 
 ## Next action
 

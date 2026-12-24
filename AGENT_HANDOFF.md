@@ -4,8 +4,8 @@
 
 **Implementation task authorized:** None.
 **Branch:** `feature/oracle-phase-1-foundation`
-**Latest branch HEAD:** `6ca77f1aab069a4723d6045cfd7bda273abe26fd` — P1-IMPL-10A.2 documentation reconciliation (documentation only; no new CI run is associated with this commit).
-**Latest CI-verified implementation/report commit:** `6c018deee54b8aa9d09d5cea6ba749d0563c7df7`
+**Latest CI-verified branch commit before this documentation correction:** `338ee447a232734c5f763450ca609f297a344022` — P1-IMPL-10A.3, documentation-only.
+**Latest source implementation-changing commit:** `d962fb2ab1fc42c144e4e8dac20661760e05484d` (later commits in this chain are documentation-only).
 **Stable branch status:** `main` has not been merged with the feature branch; no release has been made.
 **Proposed next task:** P1-IMPL-10B — architecture compliance. Requires separate explicit owner authorization before any implementation begins. P1-IMPL-10C — quality and verification — is also planned, not started, and not authorized.
 
@@ -16,8 +16,9 @@
 
 ## Verification
 
-- **Latest verified CI run:** [#51628315537](https://github.com/yahyasleem404/oracle-ai/actions/runs/51628315537) — succeeded for exact CI-verified implementation/report commit `6c018deee54b8aa9d09d5cea6ba749d0563c7df7`. The later documentation-only branch HEAD `6ca77f1aab069a4723d6045cfd7bda273abe26fd` has no separate CI run.
-- **Latest verified artifact:** [#17785936809](https://github.com/yahyasleem404/oracle-ai/actions/runs/51628315537/artifacts/17785936809), `oracle-debug-apk`, 9,574,000 bytes.
+- **Latest verified CI run:** [#51641158053](https://github.com/yahyasleem404/oracle-ai/actions/runs/51641158053) — succeeded for exact commit `338ee447a232734c5f763450ca609f297a344022`. Unit tests, lint, debug APK assembly, and artifact upload all succeeded.
+- **Latest verified artifact:** [#17791350236](https://github.com/yahyasleem404/oracle-ai/actions/runs/51641158053/artifacts/17791350236), `oracle-debug-apk`, 9,573,998 bytes; SHA-256 `bf275d86ad7cd6697c5e5565a95515acaad25209a2ecaa685df00c335a93e7bb`.
+- **Source-change distinction:** Commit `338ee447...` changed documentation only. The latest application-source implementation change remains `d962fb2ab1fc42c144e4e8dac20661760e05484d`; the APK above contains that unchanged application source.
 - **Unit tests:** 36 JVM tests passing.
 - **Lint:** 0 errors, 18 existing warnings.
 - **Build:** debug APK assembly succeeded.
