@@ -16,15 +16,13 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yahyasleem.oracle.R
 import com.yahyasleem.oracle.ui.designsystem.OracleSizes
 import com.yahyasleem.oracle.ui.designsystem.OracleStatusTag
@@ -32,9 +30,16 @@ import com.yahyasleem.oracle.ui.designsystem.OracleTheme
 import com.yahyasleem.oracle.ui.designsystem.OracleTypography
 
 @Composable
-fun CoreScreen(modifier: Modifier = Modifier) {
-    var draft by rememberSaveable { mutableStateOf("") }
-    CoreScreenContent(draft = draft, onDraftChange = { draft = it }, modifier = modifier)
+fun CoreScreen(
+    viewModel: CoreViewModel,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    CoreScreenContent(
+        draft = state.draft,
+        onDraftChange = viewModel::onDraftChange,
+        modifier = modifier,
+    )
 }
 
 @Composable

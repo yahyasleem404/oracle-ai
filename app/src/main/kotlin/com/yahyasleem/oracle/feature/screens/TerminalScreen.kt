@@ -1,6 +1,5 @@
 package com.yahyasleem.oracle.feature.screens
 
-import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,23 +21,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yahyasleem.oracle.R
-import com.yahyasleem.oracle.domain.terminal.TerminalEngine
-import com.yahyasleem.oracle.domain.terminal.TerminalRegistry
-import com.yahyasleem.oracle.domain.terminal.TerminalRuntimeInfo
-import com.yahyasleem.oracle.domain.terminal.TerminalSavedStateCodec
 import com.yahyasleem.oracle.domain.terminal.TerminalTranscriptEntry
 import com.yahyasleem.oracle.domain.terminal.TerminalUiState
 import com.yahyasleem.oracle.ui.designsystem.OracleSizes
@@ -47,29 +39,16 @@ import com.yahyasleem.oracle.ui.designsystem.OracleTheme
 import com.yahyasleem.oracle.ui.designsystem.OracleTypography
 
 @Composable
-fun TerminalScreen(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-    val runtime = TerminalRuntimeInfo(
-        appName = "ORACLE",
-        applicationId = context.packageName,
-        versionName = packageInfo.versionName ?: "unknown",
-        versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            packageInfo.longVersionCode.toInt()
-        } else {
-            @Suppress("DEPRECATION") packageInfo.versionCode
-        },
-    )
-    val engine = TerminalEngine(TerminalRegistry(runtime))
-    var state by rememberSaveable(stateSaver = TerminalUiStateSaver) {
-        mutableStateOf(TerminalUiState())
-    }
-
+fun TerminalScreen(
+    viewModel: TerminalViewModel,
+    modifier: Modifier = Modifier,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     TerminalScreenContent(
         state = state,
-        onInputChange = { state = engine.updateInput(state, it) },
-        onSubmit = { state = engine.submit(state) },
-        onClear = { state = engine.clear(state) },
+        onInputChange = viewModel::onInputChange,
+        onSubmit = viewModel::onSubmit,
+        onClear = viewModel::onClear,
         modifier = modifier,
     )
 }
@@ -226,11 +205,6 @@ private fun TerminalScreenContent(
         }
     }
 }
-
-private val TerminalUiStateSaver = androidx.compose.runtime.saveable.Saver<TerminalUiState, List<String>>(
-    save = { state -> TerminalSavedStateCodec.save(state) },
-    restore = { saved -> TerminalSavedStateCodec.restore(saved) },
-)
 
 @Preview(showBackground = true, backgroundColor = 0xFF070A08)
 @Composable

@@ -12,16 +12,20 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.yahyasleem.oracle.app.OracleAppContainer
 import com.yahyasleem.oracle.feature.screens.CoreScreen
+import com.yahyasleem.oracle.feature.screens.CoreViewModel
 import com.yahyasleem.oracle.feature.screens.HomeScreen
 import com.yahyasleem.oracle.feature.screens.SystemsScreen
 import com.yahyasleem.oracle.feature.screens.TerminalScreen
+import com.yahyasleem.oracle.feature.screens.TerminalViewModel
 import com.yahyasleem.oracle.ui.designsystem.OracleTheme
 
 /** Short, restrained cross-fade; navigation never waits on animation. */
@@ -36,6 +40,7 @@ private const val NavigationFadeMillis = 150
  */
 @Composable
 fun OracleAppShell(
+    container: OracleAppContainer,
     widthSizeClass: WindowWidthSizeClass,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
@@ -75,6 +80,7 @@ fun OracleAppShell(
             // retains the same owner path when rotation changes window class.
             OracleNavHost(
                 navController = navController,
+                container = container,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -92,6 +98,7 @@ fun OracleAppShell(
 @Composable
 fun OracleNavHost(
     navController: NavHostController,
+    container: OracleAppContainer,
     modifier: Modifier = Modifier,
 ) {
     val onNavigate: (OracleDestination) -> Unit = { destination ->
@@ -110,10 +117,12 @@ fun OracleNavHost(
             HomeScreen(onNavigate = onNavigate)
         }
         composable(route = OracleDestination.CORE.route) {
-            CoreScreen()
+            val viewModel: CoreViewModel = viewModel(factory = container.coreViewModelFactory)
+            CoreScreen(viewModel = viewModel)
         }
         composable(route = OracleDestination.TERMINAL.route) {
-            TerminalScreen()
+            val viewModel: TerminalViewModel = viewModel(factory = container.terminalViewModelFactory)
+            TerminalScreen(viewModel = viewModel)
         }
         composable(route = OracleDestination.SYSTEMS.route) {
             SystemsScreen()
