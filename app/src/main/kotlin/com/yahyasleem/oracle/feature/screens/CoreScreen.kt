@@ -82,7 +82,17 @@ private fun CoreScreenContent(
                     .heightIn(min = 120.dp),
                 label = { Text(text = stringResource(R.string.core_composer_title)) },
                 placeholder = { Text(text = stringResource(R.string.core_composer_placeholder)) },
-                supportingText = { Text(text = stringResource(R.string.core_draft_note)) },
+                supportingText = {
+                    Text(
+                        text = stringResource(
+                            if (draft.length >= CORE_MAX_DRAFT_LENGTH) {
+                                R.string.core_draft_limit
+                            } else {
+                                R.string.core_draft_note
+                            },
+                        ),
+                    )
+                },
                 minLines = 4,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = colors.textPrimary,

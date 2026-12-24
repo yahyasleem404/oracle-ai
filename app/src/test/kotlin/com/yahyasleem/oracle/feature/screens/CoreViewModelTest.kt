@@ -60,6 +60,26 @@ class CoreViewModelTest {
     }
 
     @Test
+    fun onDraftChange_doesNotSplitEmojiAtMaximumLength() {
+        val viewModel = CoreViewModel(SavedStateHandle())
+        val prefix = "x".repeat(CORE_MAX_DRAFT_LENGTH - 1)
+
+        viewModel.onDraftChange(prefix + "😀tail")
+
+        assertEquals(prefix, viewModel.uiState.value.draft)
+    }
+
+    @Test
+    fun onDraftChange_doesNotSplitCombiningCharacterAtMaximumLength() {
+        val viewModel = CoreViewModel(SavedStateHandle())
+        val prefix = "x".repeat(CORE_MAX_DRAFT_LENGTH - 1)
+
+        viewModel.onDraftChange(prefix + "e\u0301tail")
+
+        assertEquals(prefix, viewModel.uiState.value.draft)
+    }
+
+    @Test
     fun draft_isRestoredFromSavedStateHandle() {
         val savedStateHandle = SavedStateHandle()
         val original = CoreViewModel(savedStateHandle)
