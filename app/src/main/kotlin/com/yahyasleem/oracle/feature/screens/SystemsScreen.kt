@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,8 +28,9 @@ internal fun toggleSystemsDisclosure(expanded: Boolean): Boolean = !expanded
 @Composable
 fun SystemsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-    val appVersion = packageInfo.versionName ?: "unknown"
+    val appVersion = remember(context.packageName) {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown"
+    }
     val spacing = OracleTheme.spacing
     var deviceExpanded by rememberSaveable { mutableStateOf(false) }
     var intelligenceExpanded by rememberSaveable { mutableStateOf(false) }
@@ -45,9 +47,7 @@ fun SystemsScreen(modifier: Modifier = Modifier) {
     ) {
         ScreenHeader(title = stringResource(R.string.nav_systems), status = stringResource(R.string.systems_status))
 
-        ScreenCard(title = "Overview") {
-            RegisterLine("App", "ORACLE")
-            RegisterLine("Version", appVersion)
+        ScreenCard(title = stringResource(R.string.systems_overview_title)) {
             RegisterLine("Provider", "Not connected")
             RegisterLine("Appearance", "D-016 green on black")
         }

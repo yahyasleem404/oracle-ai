@@ -362,7 +362,7 @@ Keep each task in focused commits on a dedicated Phase 1 feature branch. Do not 
 - **Theme:** D-016 green-on-black progressive-disclosure interface; no theme selector or light theme.
 - **Dependency injection:** manual dependency injection; defer Hilt.
 - **State restoration:** preserve small transient UI state through ordinary activity recreation where supported; do not promise process-death durability without persistence.
-- **Terminal:** fixed command registry and deliberately narrow single-command grammar; no shell, process execution, arbitrary dispatch, or speculative plugin framework.
+- **Terminal:** fixed command registry for `help`, `status`, `about`, and `clear`; deliberately narrow single-command grammar; no shell, process execution, arbitrary dispatch, or speculative plugin framework.
 - **UX:** Home stays sparse and factual; Core supports drafting but not sending; Systems is a truthful subsystem register; no fake telemetry or inert controls.
 
 ### Remaining implementation checks

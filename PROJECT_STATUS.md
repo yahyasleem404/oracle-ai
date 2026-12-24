@@ -1,6 +1,6 @@
 # ORACLE — Project Status
 
-**Last updated:** 2026-12-23  
+**Last updated:** 2026-12-24
 **Project owner:** Repository owner  
 **Coordination lead:** ChatGPT  
 **Primary implementation agent:** OpenCode  
@@ -12,7 +12,7 @@
 - **Current phase:** Phase 1 — Foundation.
 - **Implementation authorization:** P1-IMPL-10A is authorized for Systems progressive disclosure and documentation reconciliation only.
 - **Active implementation branch:** `feature/oracle-phase-1-foundation`.
-- **Active implementation task:** P1-IMPL-10A — design compliance and documentation reconciliation.
+- **Active implementation task:** P1-IMPL-10A.1 — verification and documentation closure (implementation complete; commit/report pending).
 - **Current blocker:** None reported.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
@@ -50,7 +50,7 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 
 ## Next action
 
-P1-IMPL-10A implementation is complete on `feature/oracle-phase-1-foundation`: Systems uses progressive disclosure, D-016/D-017 documentation is reconciled, 37 JVM tests pass, lint reports 0 errors, and the debug APK assembles. The remaining step is final commit/report; do not merge, release, begin P1-IMPL-10B, or change Phase 2 scope.
+P1-IMPL-10A.1 implementation is complete on `feature/oracle-phase-1-foundation`: coordination docs are reconciled, the duplicate Systems overview data/resource title is resolved, package-version lookup is remembered locally, CI lint enforcement is added, and the misleading self-fulfilling disclosure test is removed. No Compose UI-test dependency was added because the project lacks an instrumentation/UI-test source set and runner. Unit tests (36), lint (0 errors/18 warnings), and debug assembly pass. Final commit/report remains; no merge, release, P1-IMPL-10B, or Phase 2 work is authorized.
 
 ## Update discipline
 

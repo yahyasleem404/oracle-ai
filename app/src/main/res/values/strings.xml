@@ -38,6 +38,7 @@
     <string name="terminal_clear_transcript">Clear transcript</string>
 
     <string name="systems_status">Local subsystem register</string>
+    <string name="systems_overview_title">Overview</string>
     <string name="systems_device_title">Device</string>
     <string name="systems_intelligence_title">Intelligence</string>
     <string name="systems_integrations_title">Integrations</string>

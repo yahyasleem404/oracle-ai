@@ -6,7 +6,7 @@ ORACLE is an Android-first AI assistant designed to travel with its operator. It
 
 It is intended to be a computer that happens to have a personality—not simply a chatbot wrapped in a futuristic interface.
 
-> **Project status:** Planning / foundation not yet implemented. This README describes the intended product and engineering direction; it must not be read as a claim that planned features already exist.
+> **Project status:** Phase 1 implementation is on the feature branch and includes the foundation shell, D-016 design system, adaptive navigation, truthfully disconnected Core state, four screen layouts, and the local terminal. Later AI, memory, integration, and self-improvement capabilities remain planned rather than implemented.
 
 ## Vision
 
@@ -112,7 +112,7 @@ The initial implementation is expected to use:
 - **Serialization:** Kotlinx Serialization
 - **Initial AI API:** OpenRouter Chat Completions with streaming support
 
-These are architectural decisions for the planned implementation, not a description of existing code. Confirm current Android and library versions when project setup begins; avoid pinning stale versions from this document.
+These are architectural directions for later work where noted. They are not a description of the current Phase 1 implementation unless the current code already uses them. Confirm current Android and library versions when project setup begins; avoid pinning stale versions from this document.
 
 ### Architectural boundaries
 
@@ -161,7 +161,7 @@ Work in small, reviewable phases. Each phase should build, be tested, and receiv
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1. Foundation | Android project, design system, navigation, initial screens, basic local terminal commands | Planned |
+| 1. Foundation | Android project, design system, navigation, initial screens, basic local terminal commands | Implemented on `feature/oracle-phase-1-foundation`; final owner acceptance and merge remain pending |
 | 2. AI connection | OpenRouter configuration, model catalogue, streaming chat | Planned |
 | 3. Conversation engine | Persistent conversations, history, rename/archive/delete, robust streaming states | Planned |
 | 4. Memory | Local memory model, retrieval, inspection, editing, export, deletion | Planned |

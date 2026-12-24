@@ -86,8 +86,10 @@ This file records durable decisions. Proposals and unresolved questions belong i
 - **Status:** Superseded by D-016
 - **Date:** 2026-12-23
 - **Decision:** Phase 1 uses a graphite-only interface with phosphor green and amber as restrained functional accents. No light-theme selector or partial light theme is included.
-- **Rationale and trade-offs:** Prioritize a coherent, polished essential interface. Accessibility remains mandatory through contrast, typography, font scaling, semantic labels, focus states, and non-color status cues. A complete light/high-contrast theme can be considered in a later phase.
-- **Approval/evidence:** Explicit project-owner direction in the ORACLE command-centre conversation, 2026-12-23.
+- **Rationale and trade-offs:** Prioritize a coherent, polished essential interface. Accessibility remains mandatory through contrast, typography, font scaling, semantic labels, focus states, and non-color status cues.
+- **Supersession details:** D-016 supersedes D-010's graphite-only visual direction and the amber-accent portion of D-010 only if amber was owner-approved in D-010 as visual policy. Amber ownership is unresolved in the available accepted decision text: the repository does not cite an owner decision establishing amber as an ongoing D-016 accent. Amber must not be assumed implemented or approved.
+- **Light theme:** D-016 retains the accepted prohibition on a Phase 1 light-theme selector. No partial or selectable light theme is authorized.
+- **Approval/evidence:** Explicit project-owner direction establishing D-010, 2026-12-23; superseded by explicit D-016 direction in the owner-approved ORACLE command-centre conversation.
 
 ### D-011 — Manual dependency injection in Phase 1
 - **Status:** Accepted engineering decision

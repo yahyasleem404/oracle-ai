@@ -36,7 +36,7 @@ Scope:
 - Establish agreed Gradle/SDK/toolchain versions and build configuration.
 - Create the Home, Core/Chat, Terminal, and Systems sections.
 - Implement the visual system: D-016 green-on-black surfaces, restrained phosphor-green accents, progressive disclosure, and readable typography.
-- Build a local command router with help, status, about, clear, and placeholder commands.
+- Build the fixed local command registry: `help`, `status`, `about`, and `clear`, with no shell/process execution.
 - Create disconnected chat UI states; do not imply AI is connected.
 - Establish package boundaries and baseline diagnostics.
 - Add basic unit/UI tests and GitHub Actions debug APK workflow.
