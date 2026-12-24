@@ -50,7 +50,8 @@ class TerminalParserTest {
     @Test fun statusReportsTruthfulLocalFacts() {
         val result = registry.execute(ParsedCommand.Executable("status")) as TerminalResult.Text
         val text = result.lines.joinToString("\n")
-        assertTrue(text.contains("local shell ready"))
+        assertTrue(text.contains("local command interpreter ready"))
+        assertFalse(text.contains("shell"))
         assertTrue(text.contains("AI provider: not connected"))
         assertTrue(text.contains("Terminal: available"))
     }
@@ -74,17 +75,37 @@ class TerminalParserTest {
         assertEquals("", cleared.input)
     }
 
-    @Test fun transcriptAndInputBoundsAreEnforced() {
+    @Test fun transcriptAndInputBoundsAreEnforcedByProductionEngine() {
         val engine = TerminalEngine(registry)
         val longInput = "x".repeat(TERMINAL_MAX_INPUT_LENGTH + 100)
         val updated = engine.updateInput(TerminalUiState(), longInput)
         assertEquals(TERMINAL_MAX_INPUT_LENGTH, updated.input.length)
 
-        val entries = (1..TERMINAL_MAX_TRANSCRIPT_ENTRIES + 10).map {
-            TerminalTranscriptEntry.Output("x".repeat(TERMINAL_MAX_ENTRY_CHARS + 10))
+        var state = TerminalUiState()
+        repeat(40) {
+            state = engine.submit(state.copy(input = "help"))
         }
-        val result = entries.takeLast(TERMINAL_MAX_TRANSCRIPT_ENTRIES)
-        assertEquals(TERMINAL_MAX_TRANSCRIPT_ENTRIES, result.size)
+        state = engine.submit(state.copy(input = "status"))
+
+        assertEquals(TERMINAL_MAX_TRANSCRIPT_ENTRIES, state.transcript.size)
+        assertEquals(
+            TerminalTranscriptEntry.Command("status"),
+            state.transcript.last { it is TerminalTranscriptEntry.Command },
+        )
+        assertEquals(
+            TerminalTranscriptEntry.Output("Memory/integrations: unavailable in this phase"),
+            state.transcript.last(),
+        )
+    }
+
+    @Test fun perEntryOutputBoundIsEnforcedByProductionEngine() {
+        val longAppNameRegistry = TerminalRegistry(
+            runtime.copy(appName = "O".repeat(TERMINAL_MAX_ENTRY_CHARS + 500)),
+        )
+        val result = TerminalEngine(longAppNameRegistry).submit(TerminalUiState(input = "about"))
+        val outputEntries = result.transcript.filterIsInstance<TerminalTranscriptEntry.Output>()
+        assertEquals(TERMINAL_MAX_ENTRY_CHARS, outputEntries.first().text.length)
+        assertTrue(outputEntries.all { it.text.length <= TERMINAL_MAX_ENTRY_CHARS })
     }
 
     @Test fun perEntryTextIsBoundedAndErrorsAreSafe() {
@@ -92,6 +113,40 @@ class TerminalParserTest {
         assertEquals(TERMINAL_MAX_ENTRY_CHARS, (bounded as TerminalResult.Text).lines.first().length)
         val error = TerminalResult.Error("s".repeat(10_000)).bounded() as TerminalResult.Error
         assertEquals(TERMINAL_MAX_ENTRY_CHARS, error.message.length)
+    }
+
+    @Test fun savedStatePayloadIsConservativelyBoundedAndKeepsNewestEntries() {
+        val transcript = (1..TERMINAL_MAX_TRANSCRIPT_ENTRIES).map {
+            TerminalTranscriptEntry.Output("entry-$it-" + "x".repeat(TERMINAL_MAX_ENTRY_CHARS))
+        }
+        val saved = TerminalSavedStateCodec.save(
+            TerminalUiState(input = "q".repeat(TERMINAL_MAX_INPUT_LENGTH + 10), transcript = transcript),
+        )
+
+        assertTrue(saved[1].length <= TERMINAL_MAX_SAVED_TRANSCRIPT_CHARS)
+        assertEquals(TERMINAL_MAX_INPUT_LENGTH, saved[0].length)
+        val restored = TerminalSavedStateCodec.restore(saved)
+        assertTrue(restored.transcript.isNotEmpty())
+        assertTrue(restored.transcript.size <= TERMINAL_MAX_TRANSCRIPT_ENTRIES)
+        assertTrue(restored.transcript.all { entry -> entry.textLength() <= TERMINAL_MAX_ENTRY_CHARS })
+        assertTrue((restored.transcript.last() as TerminalTranscriptEntry.Output).text.startsWith("entry-200-"))
+    }
+
+    @Test fun savedStateRestoreRejectsOversizeAndMalformedPayloadsDefensively() {
+        assertTrue(
+            TerminalSavedStateCodec.restore(
+                listOf("safe", "x".repeat(TERMINAL_MAX_SAVED_TRANSCRIPT_CHARS + 1)),
+            ).transcript.isEmpty(),
+        )
+        assertTrue(TerminalSavedStateCodec.decodeTranscript("O999999\nunsafe\n").isEmpty())
+        val restored = TerminalSavedStateCodec.restore(listOf("i".repeat(1000), "C2\nok\n"))
+        assertEquals(TERMINAL_MAX_INPUT_LENGTH, restored.input.length)
+        assertEquals(listOf(TerminalTranscriptEntry.Command("ok")), restored.transcript)
+    }
+
+    private fun TerminalTranscriptEntry.textLength(): Int = when (this) {
+        is TerminalTranscriptEntry.Command -> text.length
+        is TerminalTranscriptEntry.Output -> text.length
     }
 
     @Test fun emptySubmissionAddsNothingToTranscript() {

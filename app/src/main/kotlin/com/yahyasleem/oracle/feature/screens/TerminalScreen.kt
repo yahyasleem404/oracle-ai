@@ -1,7 +1,6 @@
 package com.yahyasleem.oracle.feature.screens
 
 import android.os.Build
-import android.util.Base64
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +36,7 @@ import com.yahyasleem.oracle.R
 import com.yahyasleem.oracle.domain.terminal.TerminalEngine
 import com.yahyasleem.oracle.domain.terminal.TerminalRegistry
 import com.yahyasleem.oracle.domain.terminal.TerminalRuntimeInfo
+import com.yahyasleem.oracle.domain.terminal.TerminalSavedStateCodec
 import com.yahyasleem.oracle.domain.terminal.TerminalTranscriptEntry
 import com.yahyasleem.oracle.domain.terminal.TerminalUiState
 import com.yahyasleem.oracle.ui.designsystem.OracleSizes
@@ -184,35 +184,9 @@ private fun TerminalScreenContent(
     }
 }
 
-private val TerminalUiStateSaver = androidx.compose.runtime.saveable.Saver<TerminalUiState, List<Any>>(
-    save = { state ->
-        val encoded = state.transcript.joinToString("\u001F") { entry ->
-            val (type, text) = when (entry) {
-                is TerminalTranscriptEntry.Command -> "C" to entry.text
-                is TerminalTranscriptEntry.Output -> (if (entry.isError) "E" else "O") to entry.text
-            }
-            "$type:${Base64.encodeToString(text.toByteArray(Charsets.UTF_8), Base64.NO_WRAP)}"
-        }
-        listOf(state.input, encoded)
-    },
-    restore = { saved ->
-        val input = saved.firstOrNull()?.toString().orEmpty().take(256)
-        val encoded = saved.getOrNull(1)?.toString().orEmpty()
-        val entries = if (encoded.isBlank()) emptyList() else encoded.split("\u001F").mapNotNull { item ->
-            val parts = item.split(':', limit = 2)
-            if (parts.size != 2) return@mapNotNull null
-            val text = runCatching {
-                String(Base64.decode(parts[1], Base64.NO_WRAP), Charsets.UTF_8)
-            }.getOrElse { "" }
-            when (parts[0]) {
-                "C" -> TerminalTranscriptEntry.Command(text)
-                "E" -> TerminalTranscriptEntry.Output(text, isError = true)
-                "O" -> TerminalTranscriptEntry.Output(text)
-                else -> null
-            }
-        }.take(200)
-        TerminalUiState(input = input, transcript = entries)
-    },
+private val TerminalUiStateSaver = androidx.compose.runtime.saveable.Saver<TerminalUiState, List<String>>(
+    save = { state -> TerminalSavedStateCodec.save(state) },
+    restore = { saved -> TerminalSavedStateCodec.restore(saved) },
 )
 
 @Preview(showBackground = true, backgroundColor = 0xFF070A08)

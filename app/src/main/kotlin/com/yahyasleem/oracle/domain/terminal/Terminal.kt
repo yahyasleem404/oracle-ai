@@ -46,7 +46,7 @@ class TerminalRegistry(private val runtime: TerminalRuntimeInfo) {
     private val handlers: Map<String, TerminalHandler> = mapOf(
         "help" to TerminalHandler { helpResult() },
         "status" to TerminalHandler {
-            TerminalResult.Text(listOf("ORACLE Phase 1 — local shell ready", "AI provider: not connected", "Terminal: available", "Memory/integrations: unavailable in this phase"))
+            TerminalResult.Text(listOf("ORACLE Phase 1 — local command interpreter ready", "AI provider: not connected", "Terminal: available", "Memory/integrations: unavailable in this phase"))
         },
         "about" to TerminalHandler {
             TerminalResult.Text(listOf("${runtime.appName}", "Application: ${runtime.applicationId}", "Version: ${runtime.versionName}", "Version code: ${runtime.versionCode}"))
@@ -69,7 +69,7 @@ class TerminalRegistry(private val runtime: TerminalRuntimeInfo) {
             } else {
                 try {
                     handler.execute().bounded()
-                } catch (_: Throwable) {
+                } catch (_: Exception) {
                     TerminalResult.Error("Command failed safely. No result was applied.")
                 }
             }
