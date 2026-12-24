@@ -1,6 +1,6 @@
 # ORACLE — Project Status
 
-**Last updated:** 2026-12-23  
+**Last updated:** 2026-12-24  
 **Project owner:** Repository owner  
 **Coordination lead:** ChatGPT  
 **Primary implementation agent:** OpenCode  
@@ -8,12 +8,12 @@
 
 ## Current state
 
-- **Overall status:** Phase 1 implementation underway; Android foundation, design system, adaptive navigation, and screen skeletons are accepted.
+- **Overall status:** Phase 1 implementation underway; Android foundation, design system, adaptive navigation, screen skeletons, and local terminal engine are accepted.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-05 accepted by the owner; P1-IMPL-06 local terminal engine has been submitted and is IN REVIEW.
+- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-06 accepted by the owner after independent review, successful CI, and physical-device testing.
 - **Active implementation branch:** `feature/oracle-phase-1-foundation`.
-- **Current implementation task:** P1-IMPL-06 — review submitted local terminal parser, registry, handlers, bounded transcript, and terminal UI.
-- **Current blocker:** P1-IMPL-06 review findings remain open: status terminology calls the app interpreter a “local shell”; transcript-bound test does not test actual engine accumulation; handler catches `Throwable`; saved transcript can exceed Android saved-state/Binder budget at configured maximum. P1-IMPL-05 is owner-accepted at `e5d3e0dcdec0938ebc678346ad25bbbc46d7dcab`; CI run [#51430508621](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621) passed and artifact [#17705140474](https://github.com/yahyasleem404/oracle-ai/actions/runs/51430508621/artifacts/17705140474) is available. The owner accepted the disclosed limitation that screen-skeleton JVM tests primarily exercise helper/policy objects rather than production Compose/NavController behavior; retain this as a verification gap for P1-IMPL-07/08. P1-IMPL-06 submission commit `82f1009d6d87db89027833b9692322c1bec35f80` is on the feature branch; CI run [#51439498829](https://github.com/yahyasleem404/oracle-ai/actions/runs/51439498829) passed and artifact [#17708275702](https://github.com/yahyasleem404/oracle-ai/actions/runs/51439498829/artifacts/17708275702) is available. The feature branch remains unmerged.
+- **Current implementation task:** P1-IMPL-07 — lifecycle, keyboard, responsive-layout, and accessibility polish (queued; assignment to be handed to OpenCode).
+- **Current blocker:** No active blocker is recorded. P1-IMPL-06 is complete at commit `c5ff984b50a93eda4111c4e7bc40fad23d3d27e5` on `feature/oracle-phase-1-foundation`. The four independent review findings were resolved and verified in source; CI run [#51557970867](https://github.com/yahyasleem404/oracle-ai/actions/runs/51557970867) succeeded and artifact [#17755837706](https://github.com/yahyasleem404/oracle-ai/actions/runs/51557970867/artifacts/17755837706) was verified. The owner accepted the APK on-device on 2026-12-24. P1-IMPL-05 remains owner-accepted at `e5d3e0dcdec0938ebc678346ad25bbbc46d7dcab`; its disclosed helper-only JVM testing limitation remains a verification gap to address during P1-IMPL-07/08. The feature branch remains unmerged.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -44,10 +44,11 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Green-on-black design foundation (P1-IMPL-03) | Complete; CI and visual device review accepted | OpenCode; project owner |
 | Adaptive navigation shell (P1-IMPL-04) | Complete; 15 unit tests pass, CI succeeds, owner reports device test “so far so good” | OpenCode; ChatGPT; project owner |
 | Screen skeletons (P1-IMPL-05) | Complete; CI passed and owner accepted on-device | OpenCode; project owner |
+| Local terminal engine (P1-IMPL-06) | Complete; four review findings resolved, source independently reviewed, 36 tests reported passing, CI/artifact verified, owner accepted on-device | OpenCode; ChatGPT; project owner |
 
 ## Next action
 
-Resolve the P1-IMPL-06 review findings on `feature/oracle-phase-1-foundation`, rerun tests/build/CI, and return an updated report. Do not begin P1-IMPL-07 until this review and owner acceptance are complete. No shell/process execution, arbitrary file access, model-generated command execution, or speculative plugin framework. Do not merge or release without explicit owner approval.
+Prepare and issue the bounded P1-IMPL-07 assignment for lifecycle, keyboard/IME behavior, responsive layout, accessibility, and the outstanding Compose/navigation verification gaps. Continue on `feature/oracle-phase-1-foundation`; verify branch ancestry and clean working tree before implementation. No shell/process execution, arbitrary file access, model-generated command execution, or speculative plugin framework. Do not merge or release without explicit owner approval.
 
 ## Distribution direction
 
