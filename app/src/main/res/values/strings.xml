@@ -12,7 +12,7 @@
     <string name="home_ready_message">ORACLE launched and the four-destination navigation shell is available. No network, model, or integration readiness is inferred.</string>
     <string name="home_open_title">Open</string>
     <string name="home_core_shortcut">Conversation workspace — AI not connected</string>
-    <string name="home_terminal_shortcut">Local command interface — not implemented yet</string>
+    <string name="home_terminal_shortcut">Local command interpreter — four commands available</string>
     <string name="home_systems_shortcut">Device and subsystem information</string>
     <string name="home_available_title">Available now</string>
     <string name="home_available_message">Navigation, green-on-black interface, activity-recreation-safe Core draft state, and truthful local system information.</string>
@@ -28,11 +28,14 @@
     <string name="core_send_explanation">Send disabled because no AI provider is connected</string>
 
     <string name="terminal_unavailable_status">Local command interface available</string>
-    <string name="terminal_unavailable_message">Application-level commands run locally. This is not a shell.</string>
+    <string name="terminal_unavailable_message">Application-level commands run locally; this is not a shell.</string>
     <string name="terminal_empty_title">Terminal transcript</string>
-    <string name="terminal_empty_message">Ready. Type help for supported commands.</string>
+    <string name="terminal_empty_message">No commands have been run yet.</string>
     <string name="terminal_reserved_title">Supported commands</string>
-    <string name="terminal_reserved_message">help, status, about, clear — each takes no arguments.</string>
+    <string name="terminal_reserved_message">help, status, about, clear — enter one command with no arguments.</string>
+    <string name="terminal_command_label">Command</string>
+    <string name="terminal_run_command">Run command</string>
+    <string name="terminal_clear_transcript">Clear transcript</string>
 
     <string name="systems_status">Local subsystem register</string>
     <string name="systems_device_title">Device</string>

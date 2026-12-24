@@ -25,13 +25,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.yahyasleem.oracle.R
 import com.yahyasleem.oracle.domain.terminal.TerminalEngine
 import com.yahyasleem.oracle.domain.terminal.TerminalRegistry
@@ -40,6 +42,7 @@ import com.yahyasleem.oracle.domain.terminal.TerminalSavedStateCodec
 import com.yahyasleem.oracle.domain.terminal.TerminalTranscriptEntry
 import com.yahyasleem.oracle.domain.terminal.TerminalUiState
 import com.yahyasleem.oracle.ui.designsystem.OracleSizes
+import com.yahyasleem.oracle.ui.designsystem.OracleSurface
 import com.yahyasleem.oracle.ui.designsystem.OracleTheme
 import com.yahyasleem.oracle.ui.designsystem.OracleTypography
 
@@ -82,10 +85,18 @@ private fun TerminalScreenContent(
     val colors = OracleTheme.colors
     val spacing = OracleTheme.spacing
     val listState = rememberLazyListState()
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val submitAndDismissKeyboard: () -> Unit = {
+        onSubmit()
+        focusManager.clearFocus()
+        keyboardController?.hide()
+    }
 
     LaunchedEffect(state.transcript.size) {
         if (state.transcript.isNotEmpty()) {
-            listState.animateScrollToItem(state.transcript.lastIndex)
+            // Command grammar and transcript heading precede transcript rows.
+            listState.animateScrollToItem(state.transcript.size + 3)
         }
     }
 
@@ -93,32 +104,58 @@ private fun TerminalScreenContent(
         modifier = modifier
             .fillMaxSize()
             .imePadding()
-            .padding(horizontal = spacing.xl, vertical = spacing.xl),
-        verticalArrangement = Arrangement.spacedBy(spacing.md),
+            .padding(horizontal = OracleTheme.spacing.xl, vertical = spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         ScreenHeader(
-            title = "Terminal",
-            status = "Local commands available",
+            title = stringResource(R.string.nav_terminal),
+            status = stringResource(R.string.terminal_unavailable_status),
         )
-        Text(
-            text = "Application command interpreter · no shell execution",
-            style = OracleTypography.bodyMedium,
-            color = colors.textSecondary,
-        )
-
-        ScreenCard(
-            title = "Transcript",
-            modifier = Modifier.weight(1f),
+        OracleSurface(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
         ) {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 180.dp),
-                verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(spacing.md),
+                verticalArrangement = Arrangement.spacedBy(spacing.sm),
             ) {
+                item {
+                    Text(
+                        text = stringResource(R.string.terminal_unavailable_message),
+                        style = OracleTypography.bodyMedium,
+                        color = colors.textSecondary,
+                    )
+                }
+                item {
+                    Text(
+                        text = stringResource(R.string.terminal_reserved_title),
+                        style = OracleTypography.titleMedium,
+                        color = colors.textPrimary,
+                    )
+                }
+                item {
+                    Text(
+                        text = stringResource(R.string.terminal_reserved_message),
+                        style = OracleTypography.bodyMedium,
+                        color = colors.textSecondary,
+                    )
+                }
+                item {
+                    Text(
+                        text = stringResource(R.string.terminal_empty_title),
+                        style = OracleTypography.titleMedium,
+                        color = colors.textPrimary,
+                    )
+                }
+
                 if (state.transcript.isEmpty()) {
                     item {
                         Text(
-                            text = "Ready. Type 'help' for supported commands.",
+                            text = stringResource(R.string.terminal_empty_message),
                             style = OracleTypography.monoStatus,
                             color = colors.textDisabled,
                         )
@@ -139,6 +176,16 @@ private fun TerminalScreenContent(
                         }
                     }
                 }
+
+                item {
+                    androidx.compose.material3.TextButton(
+                        onClick = onClear,
+                        modifier = Modifier.heightIn(min = OracleSizes.minTouchTarget),
+                        enabled = state.transcript.isNotEmpty(),
+                    ) {
+                        Text(stringResource(R.string.terminal_clear_transcript))
+                    }
+                }
             }
         }
 
@@ -151,8 +198,7 @@ private fun TerminalScreenContent(
                 value = state.input,
                 onValueChange = onInputChange,
                 modifier = Modifier.weight(1f),
-                label = { Text("Command") },
-                supportingText = { Text("One command; no arguments") },
+                label = { Text(stringResource(R.string.terminal_command_label)) },
                 singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = colors.textPrimary,
@@ -162,10 +208,10 @@ private fun TerminalScreenContent(
                     cursorColor = colors.accent,
                 ),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { onSubmit() }),
+                keyboardActions = KeyboardActions(onDone = { submitAndDismissKeyboard() }),
             )
             Button(
-                onClick = onSubmit,
+                onClick = submitAndDismissKeyboard,
                 enabled = state.input.isNotBlank(),
                 modifier = Modifier.heightIn(min = OracleSizes.minTouchTarget),
                 colors = ButtonDefaults.buttonColors(
@@ -174,13 +220,10 @@ private fun TerminalScreenContent(
                     disabledContainerColor = colors.surfaceVariant,
                     disabledContentColor = colors.textDisabled,
                 ),
-            ) { Text("Run") }
+            ) {
+                Text(stringResource(R.string.terminal_run_command))
+            }
         }
-
-        androidx.compose.material3.TextButton(
-            onClick = onClear,
-            enabled = state.transcript.isNotEmpty(),
-        ) { Text("Clear transcript") }
     }
 }
 

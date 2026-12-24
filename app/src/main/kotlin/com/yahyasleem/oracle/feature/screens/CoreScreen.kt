@@ -75,6 +75,7 @@ private fun CoreScreenContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 120.dp),
+                label = { Text(text = stringResource(R.string.core_composer_title)) },
                 placeholder = { Text(text = stringResource(R.string.core_composer_placeholder)) },
                 supportingText = { Text(text = stringResource(R.string.core_draft_note)) },
                 minLines = 4,

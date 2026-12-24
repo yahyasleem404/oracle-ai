@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.yahyasleem.oracle.ui.designsystem.OracleShapes
 import com.yahyasleem.oracle.ui.designsystem.OracleSizes
@@ -28,6 +30,7 @@ fun ScreenHeader(
     ) {
         Text(
             text = title,
+            modifier = Modifier.semantics { heading() },
             style = OracleTypography.headlineSmall,
             color = OracleTheme.colors.textPrimary,
         )
