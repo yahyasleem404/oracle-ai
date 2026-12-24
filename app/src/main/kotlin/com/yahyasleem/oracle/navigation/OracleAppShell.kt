@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,6 +44,7 @@ fun OracleAppShell(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val selected = OracleDestination.fromRoute(backStackEntry?.destination?.route)
         ?: OracleDestination.HOME
+    val compact = widthSizeClass == WindowWidthSizeClass.Compact
     val onDestinationSelected: (OracleDestination) -> Unit = { destination ->
         // Selecting the current destination is a no-op; navigateToTopLevel is
         // itself single-top so repeated selection can never grow the stack.
@@ -51,34 +53,36 @@ fun OracleAppShell(
         }
     }
 
-    if (widthSizeClass == WindowWidthSizeClass.Compact) {
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(colors.canvas),
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.canvas),
+    ) {
+        Row(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
         ) {
+            if (!compact) {
+                OracleNavigationRail(
+                    selected = selected,
+                    onDestinationSelected = onDestinationSelected,
+                )
+            }
+
+            // Keep the NavHost at one stable composition call site across the
+            // compact/wide layout switch so destination rememberSaveable state
+            // retains the same owner path when rotation changes window class.
             OracleNavHost(
                 navController = navController,
                 modifier = Modifier.weight(1f),
             )
+        }
+
+        if (compact) {
             OracleBottomNavigation(
                 selected = selected,
                 onDestinationSelected = onDestinationSelected,
-            )
-        }
-    } else {
-        Row(
-            modifier = modifier
-                .fillMaxSize()
-                .background(colors.canvas),
-        ) {
-            OracleNavigationRail(
-                selected = selected,
-                onDestinationSelected = onDestinationSelected,
-            )
-            OracleNavHost(
-                navController = navController,
-                modifier = Modifier.weight(1f),
             )
         }
     }
