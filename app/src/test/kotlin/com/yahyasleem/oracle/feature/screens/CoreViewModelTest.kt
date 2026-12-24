@@ -35,6 +35,31 @@ class CoreViewModelTest {
     }
 
     @Test
+    fun onDraftChange_acceptsDraftAtMaximumLength() {
+        val viewModel = CoreViewModel(SavedStateHandle())
+        val draft = "x".repeat(CORE_MAX_DRAFT_LENGTH)
+
+        viewModel.onDraftChange(draft)
+
+        assertEquals(CORE_MAX_DRAFT_LENGTH, viewModel.uiState.value.draft.length)
+        assertEquals(draft, viewModel.uiState.value.draft)
+    }
+
+    @Test
+    fun onDraftChange_truncatesDraftOverMaximumLength() {
+        val savedStateHandle = SavedStateHandle()
+        val viewModel = CoreViewModel(savedStateHandle)
+        val oversizedDraft = "x".repeat(CORE_MAX_DRAFT_LENGTH + 50)
+
+        viewModel.onDraftChange(oversizedDraft)
+
+        assertEquals(CORE_MAX_DRAFT_LENGTH, viewModel.uiState.value.draft.length)
+        assertEquals(oversizedDraft.take(CORE_MAX_DRAFT_LENGTH), viewModel.uiState.value.draft)
+        val restored = CoreViewModel(savedStateHandle)
+        assertEquals(viewModel.uiState.value.draft, restored.uiState.value.draft)
+    }
+
+    @Test
     fun draft_isRestoredFromSavedStateHandle() {
         val savedStateHandle = SavedStateHandle()
         val original = CoreViewModel(savedStateHandle)
@@ -43,5 +68,16 @@ class CoreViewModelTest {
         val restored = CoreViewModel(savedStateHandle)
 
         assertEquals("Keep this draft", restored.uiState.value.draft)
+    }
+
+    @Test
+    fun restoredDraft_isBoundedToMaximumLength() {
+        val oversizedDraft = "y".repeat(CORE_MAX_DRAFT_LENGTH + 25)
+        val restored = CoreViewModel(
+            SavedStateHandle(mapOf("core_draft" to oversizedDraft)),
+        )
+
+        assertEquals(CORE_MAX_DRAFT_LENGTH, restored.uiState.value.draft.length)
+        assertEquals(oversizedDraft.take(CORE_MAX_DRAFT_LENGTH), restored.uiState.value.draft)
     }
 }

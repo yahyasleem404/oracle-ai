@@ -94,7 +94,7 @@ fun OracleAppShell(
     }
 }
 
-/** The one NavHost; also used by navigation tests to build the production graph. */
+/** The single production NavHost for all four top-level destinations. */
 @Composable
 fun OracleNavHost(
     navController: NavHostController,

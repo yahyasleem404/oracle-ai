@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.yahyasleem.oracle.domain.terminal.TerminalEngine
 import com.yahyasleem.oracle.domain.terminal.TerminalRegistry
 import com.yahyasleem.oracle.domain.terminal.TerminalRuntimeInfo
+import com.yahyasleem.oracle.domain.terminal.TerminalSavedStateCodec
 import com.yahyasleem.oracle.domain.terminal.TerminalTranscriptEntry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -37,6 +38,71 @@ class TerminalViewModelTest {
 
         assertEquals("status", viewModel.uiState.value.input)
         assertTrue(viewModel.uiState.value.transcript.contains(TerminalTranscriptEntry.Command("help")))
+    }
+
+    @Test
+    fun inputOnlyChange_persistsInputWithoutWritingTranscript() {
+        val savedStateHandle = SavedStateHandle()
+        val viewModel = TerminalViewModel(engine, savedStateHandle)
+
+        viewModel.onInputChange("help")
+
+        assertEquals("help", savedStateHandle.get<String>("terminal_input"))
+        assertFalse(savedStateHandle.contains("terminal_transcript"))
+    }
+
+    @Test
+    fun inputOnlyChange_afterSubmit_doesNotRewriteStoredTranscript() {
+        val savedStateHandle = SavedStateHandle()
+        val viewModel = TerminalViewModel(engine, savedStateHandle)
+        viewModel.onInputChange("status")
+        viewModel.onSubmit()
+        assertEquals(
+            TerminalSavedStateCodec.encodeTranscript(viewModel.uiState.value.transcript),
+            savedStateHandle.get<String>("terminal_transcript"),
+        )
+
+        // Replace the stored transcript with a marker to detect whether a
+        // subsequent input-only edit re-encodes and overwrites the key.
+        savedStateHandle["terminal_transcript"] = "unchanged-marker"
+        viewModel.onInputChange("about")
+
+        assertEquals("about", viewModel.uiState.value.input)
+        assertEquals("unchanged-marker", savedStateHandle.get<String>("terminal_transcript"))
+        assertTrue(viewModel.uiState.value.transcript.contains(TerminalTranscriptEntry.Command("status")))
+    }
+
+    @Test
+    fun submitAndClear_persistUpdatedInputAndTranscript() {
+        val savedStateHandle = SavedStateHandle()
+        val viewModel = TerminalViewModel(engine, savedStateHandle)
+
+        viewModel.onInputChange("help")
+        viewModel.onSubmit()
+
+        assertEquals("", savedStateHandle.get<String>("terminal_input"))
+        assertEquals(
+            TerminalSavedStateCodec.encodeTranscript(viewModel.uiState.value.transcript),
+            savedStateHandle.get<String>("terminal_transcript"),
+        )
+
+        viewModel.onClear()
+
+        assertEquals("", savedStateHandle.get<String>("terminal_input"))
+        assertEquals("", savedStateHandle.get<String>("terminal_transcript"))
+    }
+
+    @Test
+    fun noOpEvents_doNotWriteSavedState() {
+        val savedStateHandle = SavedStateHandle()
+        val viewModel = TerminalViewModel(engine, savedStateHandle)
+
+        viewModel.onInputChange("")
+        viewModel.onSubmit()
+        viewModel.onClear()
+
+        assertFalse(savedStateHandle.contains("terminal_input"))
+        assertFalse(savedStateHandle.contains("terminal_transcript"))
     }
 
     @Test

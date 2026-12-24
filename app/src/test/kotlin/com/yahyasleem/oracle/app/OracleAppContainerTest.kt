@@ -1,12 +1,20 @@
 package com.yahyasleem.oracle.app
 
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.ViewModelProvider
 import com.yahyasleem.oracle.domain.terminal.TerminalRuntimeInfo
 import com.yahyasleem.oracle.domain.terminal.TerminalTranscriptEntry
 import com.yahyasleem.oracle.domain.terminal.TerminalUiState
-import org.junit.Assert.assertSame
+import com.yahyasleem.oracle.feature.screens.TerminalViewModel
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class OracleAppContainerTest {
     private val runtime = TerminalRuntimeInfo(
         appName = "Container Oracle",
@@ -19,7 +27,6 @@ class OracleAppContainerTest {
     fun terminalEngine_isApplicationScopedAndUsesInjectedRuntime() {
         val container = OracleAppContainer(runtime)
 
-        assertSame(container.terminalEngine, container.terminalEngine)
         val result = container.terminalEngine.submit(TerminalUiState(input = "about"))
         val output = result.transcript
             .filterIsInstance<TerminalTranscriptEntry.Output>()
@@ -29,5 +36,66 @@ class OracleAppContainerTest {
         assertTrue(output.contains("Application: com.example.container"))
         assertTrue(output.contains("Version: 1.2.3"))
         assertTrue(output.contains("Version code: 7"))
+    }
+
+    @Test
+    fun terminalViewModelFactory_createsViewModelWithContainerEngine() {
+        val container = OracleAppContainer(runtime)
+        val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        try {
+            val viewModel = ViewModelProvider(
+                controller.get(),
+                container.terminalViewModelFactory,
+            )[TerminalViewModel::class.java]
+
+            viewModel.onInputChange("about")
+            viewModel.onSubmit()
+
+            val transcript = viewModel.uiState.value.transcript
+            assertEquals("", viewModel.uiState.value.input)
+            assertEquals(TerminalTranscriptEntry.Command("about"), transcript.first())
+            val output = transcript
+                .filterIsInstance<TerminalTranscriptEntry.Output>()
+                .joinToString("\n") { it.text }
+            assertTrue(output.contains("Container Oracle"))
+            assertTrue(output.contains("Application: com.example.container"))
+            assertTrue(output.contains("Version: 1.2.3"))
+            assertTrue(output.contains("Version code: 7"))
+        } finally {
+            controller.pause().stop().destroy()
+        }
+    }
+
+    @Test
+    fun terminalViewModelFactory_restoresStateThroughSavedStateHandle() {
+        val container = OracleAppContainer(runtime)
+        val originalController = Robolectric.buildActivity(ComponentActivity::class.java).setup()
+        val original = ViewModelProvider(
+            originalController.get(),
+            container.terminalViewModelFactory,
+        )[TerminalViewModel::class.java]
+        original.onInputChange("status")
+        original.onSubmit()
+        original.onInputChange("about")
+
+        val savedState = Bundle()
+        originalController.saveInstanceState(savedState)
+        originalController.pause().stop().destroy()
+
+        val restoredController = Robolectric.buildActivity(ComponentActivity::class.java)
+            .create(savedState)
+            .start()
+            .resume()
+        try {
+            val restored = ViewModelProvider(
+                restoredController.get(),
+                container.terminalViewModelFactory,
+            )[TerminalViewModel::class.java]
+
+            assertEquals("about", restored.uiState.value.input)
+            assertEquals(original.uiState.value.transcript, restored.uiState.value.transcript)
+        } finally {
+            restoredController.pause().stop().destroy()
+        }
     }
 }

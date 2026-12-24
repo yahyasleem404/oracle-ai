@@ -37,10 +37,17 @@ class TerminalViewModel(
         )
 
     private fun updateState(next: TerminalUiState) {
+        val current = _uiState.value
+        if (next == current) return
+
+        if (next.input != current.input) {
+            savedStateHandle[KEY_INPUT] = next.input
+        }
+        if (next.transcript != current.transcript) {
+            savedStateHandle[KEY_TRANSCRIPT] =
+                TerminalSavedStateCodec.encodeTranscript(next.transcript)
+        }
         _uiState.value = next
-        savedStateHandle[KEY_INPUT] = next.input
-        savedStateHandle[KEY_TRANSCRIPT] =
-            TerminalSavedStateCodec.encodeTranscript(next.transcript)
     }
 
     private companion object {
