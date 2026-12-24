@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertDoesNotExist
 import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertStateDescriptionEquals
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.createAndroidComposeRule
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -34,7 +35,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "w800dp-h1280dp")
 class OracleComposeUiTest {
 
     @get:Rule
@@ -53,21 +54,26 @@ class OracleComposeUiTest {
 
         composeRule.onNodeWithContentDescription("Device")
             .assertStateDescriptionEquals("Collapsed")
-        composeRule.onNodeWithText("Package").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Package: com.example.oracle")
+            .assertDoesNotExist()
         composeRule.onNodeWithText("Model").assertDoesNotExist()
 
         composeRule.onNodeWithContentDescription("Device").performClick()
 
         composeRule.onNodeWithContentDescription("Device")
             .assertStateDescriptionEquals("Expanded")
-        composeRule.onNodeWithText("com.example.oracle").assertExists()
+        // Register lines merge label and value into one accessibility node;
+        // assert that exact merged node rather than an unmerged text child.
+        composeRule.onNodeWithContentDescription("Package: com.example.oracle")
+            .assertExists()
         composeRule.onNodeWithText("Model").assertDoesNotExist()
 
         composeRule.onNodeWithContentDescription("Device").performClick()
 
         composeRule.onNodeWithContentDescription("Device")
             .assertStateDescriptionEquals("Collapsed")
-        composeRule.onNodeWithText("Package").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Package: com.example.oracle")
+            .assertDoesNotExist()
     }
 
     @Test
@@ -97,18 +103,32 @@ class OracleComposeUiTest {
         composeRule.runOnIdle {
             navController.navigateToTopLevel(OracleDestination.CORE)
         }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            navController.currentDestination?.route == OracleDestination.CORE.route
+        }
         composeRule.onNode(hasSetTextAction()).performTextInput("Keep this draft")
+        composeRule.onNode(hasSetTextAction()).assertTextEquals("Keep this draft")
 
         composeRule.runOnIdle {
             navController.navigateToTopLevel(OracleDestination.TERMINAL)
         }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            navController.currentDestination?.route == OracleDestination.TERMINAL.route
+        }
         composeRule.onNode(hasSetTextAction()).performTextInput("help")
         composeRule.onNodeWithText("Run command").performClick()
-        composeRule.onNodeWithText("Supported commands:").assertExists()
+        // Help output is one multiline transcript entry, so match the heading
+        // as a substring of that exact production output node. The larger
+        // Robolectric viewport above also lets the LazyColumn compose it.
+        composeRule.onNodeWithText("Supported commands:", substring = true)
+            .assertExists()
 
         composeRule.runOnIdle {
             navController.navigateToTopLevel(OracleDestination.CORE)
         }
-        composeRule.onNodeWithText("Keep this draft").assertExists()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            navController.currentDestination?.route == OracleDestination.CORE.route
+        }
+        composeRule.onNode(hasSetTextAction()).assertTextEquals("Keep this draft")
     }
 }
