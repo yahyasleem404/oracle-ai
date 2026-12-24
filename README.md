@@ -103,7 +103,7 @@ The initial implementation is expected to use:
 - **Language:** Kotlin
 - **UI:** Jetpack Compose and Material 3
 - **Architecture:** MVVM with repositories and use cases; unidirectional UI state where practical
-- **Dependency injection:** Hilt
+- **Dependency injection:** Manual dependency injection through a small, explicit application-level dependency container in Phase 1. Hilt is not part of the Phase 1 architecture and is deferred until concrete complexity justifies it.
 - **Navigation:** Navigation Compose
 - **Local database:** Room
 - **Preferences:** DataStore
