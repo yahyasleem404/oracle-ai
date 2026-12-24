@@ -1,59 +1,47 @@
 # ORACLE — Active Agent Handoff
 
-## Current assignment
+## Current state
 
-**Assignment ID:** ORACLE-P1-IMPL-10A
-**Milestone:** Phase 1 — design-compliance remediation and documentation reconciliation
-**Coordinator:** ChatGPT
-**Primary agent:** OpenCode
-**Status:** P1-IMPL-10A.1 IMPLEMENTATION COMPLETE — documentation, local refinements, and verification closure complete; commit/report pending
+**Implementation task authorized:** None.
 **Branch:** `feature/oracle-phase-1-foundation`
-**Starting implementation baseline:** `5d4e8a49c471e3b264e7c01a6160f370c4d98439`
-**Approved identity:** `com.yahyasleem.oracle` / display name `ORACLE`
+**Latest verified commit:** `6c018deee54b8aa9d09d5cea6ba749d0563c7df7`
+**Stable branch status:** `main` has not been merged with the feature branch; no release has been made.
+**Proposed next task:** P1-IMPL-10B — architecture compliance. Requires separate explicit owner authorization before any implementation begins. P1-IMPL-10C — quality and verification — is also planned, not started, and not authorized.
 
-## Objective
+## Completed implementation and closure
 
-Restore D-016 progressive disclosure on the Systems screen and reconcile the implementation branch's accepted decision record and relevant Phase 1 documentation.
-
-## Scope
-
-- Use the existing `OracleDisclosure` component for secondary Systems sections.
-- Preserve essential Systems overview information in the visible page.
-- Keep all existing Device, Intelligence, Integrations, Appearance, and About facts accurate.
-- Preserve individual disclosure expansion state across ordinary recomposition with saveable booleans.
-- Add only practical focused tests for disclosure state/titles.
-- Reconcile D-016 and D-017 in `DECISIONS.md` and correct relevant graphite-only contradictions in implementation docs.
-- Preserve P1-IMPL-07 and P1-IMPL-08 behavior.
-
-## Explicit exclusions
-
-- No MVVM, StateFlow, ViewModels, Hilt, or dependency-container work.
-- No new product features, dependencies, terminal behavior, integrations, persistence, or AI connectivity.
-- No `main` modification, merge, release, license change, or Phase 2 work.
+- **P1-IMPL-10A — design compliance and documentation reconciliation:** COMPLETE at `5b5177b40f068e1e36c6bc1a2a43e090c1390e0f`. Restored progressive disclosure on Systems, reconciled D-016/D-017 documentation, and corrected stale Phase 1 documentation.
+- **P1-IMPL-10A.1 — verification and documentation closure:** COMPLETE at `d962fb2ab1fc42c144e4e8dac20661760e05484d`, with documentation/report closure at `6c018deee54b8aa9d09d5cea6ba749d0563c7df7`. Reconciled coordination documentation, resolved Systems Overview duplication and overview-title resources, remembered package-version lookup locally, removed the misleading helper-only disclosure test, and added an explicit CI lint step.
 
 ## Verification
 
-Run:
+- **Latest verified CI run:** [#51628315537](https://github.com/yahyasleem404/oracle-ai/actions/runs/51628315537) — succeeded for exact commit `6c018deee54b8aa9d09d5cea6ba749d0563c7df7`.
+- **Latest verified artifact:** [#17785936809](https://github.com/yahyasleem404/oracle-ai/actions/runs/51628315537/artifacts/17785936809), `oracle-debug-apk`, 9,574,000 bytes.
+- **Unit tests:** 36 JVM tests passing.
+- **Lint:** 0 errors, 18 existing warnings.
+- **Build:** debug APK assembly succeeded.
+- **CI steps:** unit tests, lint, debug APK assembly, and artifact upload.
 
-- `./gradlew testDebugUnitTest`
-- `./gradlew assembleDebug`
-- `./gradlew lint`
+### Verification limits
 
-All three checks passed locally: 36 JVM tests, lint 0 errors/18 warnings, and debug APK assembly. Real Compose UI tests require an instrumentation/test configuration not currently present in this repository; no dependency or test framework was added. JVM tests must not be presented as proof of Compose interaction or TalkBack behavior.
+The repository has JUnit-only tests and no Compose UI-test/instrumentation setup. The 36 JVM tests do not constitute automated proof of Compose interaction, state restoration, or TalkBack behavior. Final physical-device verification of the P1-IMPL-10A/10A.1 state and the merge decision remain separate owner acceptance steps; do not mark device verification complete without explicit owner confirmation.
 
-## Verification
+## Proposed next task
 
-- `./gradlew testDebugUnitTest` — passed; 37 JVM tests, 0 failures.
-- `./gradlew assembleDebug` — passed; debug APK assembled.
-- `./gradlew lint` — passed; 0 lint errors, 18 existing warnings.
-- Systems has an essential Overview card plus five independent saveable `OracleDisclosure` sections.
-- JVM tests cover the production toggle helper and disclosure titles but do not prove real Compose interaction or TalkBack behavior.
-- Device/emulator verification is unavailable in this environment.
+**P1-IMPL-10B — architecture compliance** is the proposed next task. It has not started and is not authorized. Any work requires a separately authorized bounded assignment with its own objective, allowed files, acceptance criteria, and report format. **P1-IMPL-10C — quality and verification** is also planned and not authorized.
 
-## Compose test infrastructure note
+## Working rules
 
-The repository currently has JUnit-only unit tests and no `androidTest` source set, instrumentation runner, Compose UI-test dependency, or emulator test configuration. Adding them is a separate implementation decision. Do not report real disclosure interaction or TalkBack behavior as automated coverage until that infrastructure exists and is executed.
+- One primary implementation writer per branch/task at a time; do not run concurrent implementations that edit the same files. Only one primary implementation agent may own a given task.
+- Independent reviews are read-only. Reviewers must not edit the branch; any required changes must be handled by the primary implementer in a separately authorized bounded task.
+- Assignment is not authorization. Dependency/toolchain changes, scope changes, merges, and releases require owner approval.
+- No Phase 2 work, merge into `main`, or release is authorized.
 
-## Known limitations
+## Read first
 
-No real Compose interaction or device-level TalkBack verification was performed.
+1. `AGENTS.md`
+2. `PROJECT_STATUS.md`
+3. `DECISIONS.md`
+4. `TASKS.md`
+5. `docs/phase-1-technical-blueprint.md`
+6. `README.md`

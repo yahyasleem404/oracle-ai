@@ -68,6 +68,7 @@ This file records durable decisions. Proposals and unresolved questions belong i
 
 - Minimum Android SDK/toolchain must be selected and justified by the implementer during project bootstrap.
 - Physical-device verification target must be recorded by the implementer.
+- Amber accent ownership and use in the D-016 visual system remain unresolved. Amber is not recorded as an accepted ongoing accent policy and must not be assumed approved or implemented.
 - Any new consequential architecture, security, or product decision requires owner approval.
 
 ## Decision entry template
@@ -85,10 +86,9 @@ This file records durable decisions. Proposals and unresolved questions belong i
 ### D-010 — Graphite-only Phase 1 visual foundation
 - **Status:** Superseded by D-016
 - **Date:** 2026-12-23
-- **Decision:** Phase 1 uses a graphite-only interface with phosphor green and amber as restrained functional accents. No light-theme selector or partial light theme is included.
+- **Decision:** Phase 1 originally used a graphite-only interface with phosphor green and amber as restrained functional accents.
 - **Rationale and trade-offs:** Prioritize a coherent, polished essential interface. Accessibility remains mandatory through contrast, typography, font scaling, semantic labels, focus states, and non-color status cues.
-- **Supersession details:** D-016 supersedes D-010's graphite-only visual direction and the amber-accent portion of D-010 only if amber was owner-approved in D-010 as visual policy. Amber ownership is unresolved in the available accepted decision text: the repository does not cite an owner decision establishing amber as an ongoing D-016 accent. Amber must not be assumed implemented or approved.
-- **Light theme:** D-016 retains the accepted prohibition on a Phase 1 light-theme selector. No partial or selectable light theme is authorized.
+- **Supersession details:** D-016 supersedes D-010's graphite-only visual direction. The owner's explicit Phase 1 direction is that a light-theme selector is not required in Phase 1. Amber accent ownership remains unresolved and is not an accepted ongoing accent policy; it must not be assumed approved or implemented.
 - **Approval/evidence:** Explicit project-owner direction establishing D-010, 2026-12-23; superseded by explicit D-016 direction in the owner-approved ORACLE command-centre conversation.
 
 ### D-011 — Manual dependency injection in Phase 1
@@ -132,15 +132,16 @@ This file records durable decisions. Proposals and unresolved questions belong i
 ### D-016 — ORACLE green-on-black progressive-disclosure interface
 - **Status:** Accepted
 - **Date:** 2026-12-23
-- **Decision:** The ORACLE interface uses a clean green-on-black terminal-inspired visual language: deep black surfaces, restrained phosphor-green accents, minimal persistent chrome, and progressive disclosure. Essential information is presented first; secondary information is revealed through deliberate interaction.
-- **Rationale and trade-offs:** This direction provides a calm, readable, distinctive interface and reduces persistent complexity. Accessibility, contrast, font scaling, semantics, focus, and touch targets remain mandatory. Decorative effects, scanlines, fake telemetry, and simulated boot sequences are excluded.
-- **Consequences:** D-016 supersedes D-010's graphite-only visual direction for implementation. It does not authorize AI execution, integrations, or later-phase capabilities.
+- **Decision:** The ORACLE interface uses a clean green-on-black terminal-inspired visual language: deep black surfaces, restrained phosphor-green accents, minimal persistent chrome, and progressive disclosure so secondary options remain hidden until relevant. It should feel like a polished portable personal-computing companion and coding agent, not a generic chatbot or decorative hacker-terminal simulation. Natural-language interaction remains first-class alongside terminal-style commands. The owner's explicit Phase 1 direction is that a light-theme selector is not required in Phase 1.
+- **Rationale and trade-offs:** Establishes a distinctive, legible mobile workspace that supports frequent daily use without overwhelming the user. Accessibility, readable contrast, scalable typography, semantic labels, focus states, and usable touch targets remain mandatory. Avoid scanlines behind text, fake telemetry, decorative boot sequences, and gratuitous glow/animation.
+- **Consequences:** This decision supersedes D-010's graphite palette direction for the design foundation. Phase 1 remains foundation-only; no AI execution, integrations, or other later-phase capabilities are authorized by this visual decision. Amber accent ownership remains unresolved.
 - **Approval/evidence:** Explicit project-owner direction in the ORACLE command-centre conversation, 2026-12-23.
 
 ### D-017 — Open-source distribution through F-Droid
 - **Status:** Accepted project direction
 - **Date:** 2026-12-23
-- **Decision:** ORACLE is intended to be open-source and distributed through the official F-Droid repository. Prefer FOSS-compatible dependencies and avoid proprietary tracking or analytics.
-- **Rationale and trade-offs:** Public source, user control, inspectability, and a FOSS-oriented distribution model align with ORACLE's local-first identity.
-- **Consequences:** The specific open-source license remains undecided and requires separate project-owner authorization before public release.
-- **Approval/evidence:** Explicit project-owner direction in the ORACLE command-centre conversation, 2026-12-23.
+- **Decision:** ORACLE is intended to be an open-source Android application distributed through the official F-Droid repository. New dependencies, build tooling, integrations, and release practices must be evaluated for compatibility with this distribution goal. The application should remain useful locally when optional external AI services are unavailable.
+- **Alternatives considered:** Proprietary app-store-first distribution; private/personal-only distribution.
+- **Rationale and trade-offs:** Public source, user control, inspectability, and a FOSS-oriented distribution model align with ORACLE's local-first identity. F-Droid compatibility must be considered throughout development rather than retrofitted at release time.
+- **Consequences:** Prefer FOSS dependencies; avoid proprietary tracking/analytics; keep optional external services clearly disclosed; plan public source releases and build verification. The specific open-source license is **not yet decided** and requires owner approval before public release.
+- **Approval/evidence:** Explicit project-owner statement in the ORACLE command-centre conversation, 2026-12-23: “It will be open-source on F-Droid.”

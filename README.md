@@ -214,10 +214,11 @@ For each implementation task, report:
 
 ## Current state
 
-- Repository initialized.
-- Product direction and initial architecture documented.
-- Application implementation has not yet been established by this README.
-- Next milestone: **Phase 1 — Foundation and identity**.
+- Phase 1 foundation implementation remains on `feature/oracle-phase-1-foundation` and has not been merged into `main`.
+- P1-IMPL-10A restored the Systems progressive-disclosure design; P1-IMPL-10A.1 added lint to CI and reconciled verification documentation.
+- Verified: 36 JVM unit tests pass, lint reports 0 errors with 18 existing warnings, and debug APK assembly succeeds in CI ([run #51628315537](https://github.com/yahyasleem404/oracle-ai/actions/runs/51628315537), artifact [#17785936809](https://github.com/yahyasleem404/oracle-ai/actions/runs/51628315537/artifacts/17785936809)).
+- Automated tests are JVM-only; Compose interaction and TalkBack behavior have not been proven by automated UI tests. Physical-device verification and merge remain separate owner decisions.
+- P1-IMPL-10B (architecture compliance) and P1-IMPL-10C (quality and verification) are planned but not started or authorized. Phase 2 capabilities remain planned.
 
 ## Naming and identity
 

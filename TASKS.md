@@ -2,7 +2,7 @@
 
 **Rule:** One active implementation task and one primary implementer at a time. Review and research tasks may run in parallel when they do not edit the same files.
 
-Statuses: `QUEUED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`, `CANCELLED`.
+Statuses: `PLANNED`, `QUEUED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`, `CANCELLED`.
 
 ## Current milestone — Phase 1 implementation
 
@@ -14,29 +14,31 @@ Statuses: `QUEUED`, `IN PROGRESS`, `BLOCKED`, `IN REVIEW`, `DONE`, `CANCELLED`.
 | P0 | P1-SPEC-02 | Reconcile reviews; resolve contradictions and update blueprint/decision log | ChatGPT | DONE | Reconciled documents committed to main and fetched back for verification |
 | P0 | P1-APPROVAL-01 | Approve final Phase 1 scope | Project owner | DONE | Explicit approval given in ORACLE command-centre conversation, 2026-12-23 |
 
-## Phase 1 implementation — project/build foundation active
+## Phase 1 implementation — P1-IMPL-10A and P1-IMPL-10A.1 complete; no implementation task authorized
 
-Phase 1 scope is approved. P1-IMPL-01 is complete. The report was reviewed; its claims that coordination files were missing were based on an older repository snapshot and were verified as false against current `main`. P1-IMPL-02 is now active. The owner confirmed `com.yahyasleem.oracle` as both application ID and Kotlin namespace. The bootstrap task must document stable compatible SDK/toolchain selections before implementation.
+Phase 1 scope is approved. P1-IMPL-01 through P1-IMPL-09 are complete against verified implementation milestones. P1-IMPL-02 through P1-IMPL-08 were owner-accepted during their milestones, with the recorded limitation that the automated tests are JVM tests and do not prove production Compose/NavController behavior. P1-IMPL-09's independent review findings were addressed through P1-IMPL-10A and P1-IMPL-10A.1. P1-IMPL-10A restored the Systems progressive-disclosure design at `5b5177b40f068e1e36c6bc1a2a43e090c1390e0f`. P1-IMPL-10A.1 added lint to CI and reconciled implementation details and verification claims at `d962fb2ab1fc42c144e4e8dac20661760e05484d`, with the closure report at `6c018deee54b8aa9d09d5cea6ba749d0563c7df7`. Latest verified CI run [#51628315537](https://github.com/yahyasleem404/oracle-ai/actions/runs/51628315537) succeeded for the exact HEAD commit and uploaded artifact [#17785936809](https://github.com/yahyasleem404/oracle-ai/actions/runs/51628315537/artifacts/17785936809) (9,574,000 bytes). Reported verification: 36 passing JVM tests, lint 0 errors with 18 existing warnings, and successful debug APK assembly. Compose interaction and TalkBack behavior have not been proven by automated UI tests; final physical-device verification remains a separate owner acceptance step. P1-IMPL-10B and P1-IMPL-10C are planned and have not started or been authorized. The feature branch remains unmerged.
 
 | Priority | ID | Task | Owner | Status | Exit condition |
 |---|---|---|---|---|---|
 | P0 | P1-IMPL-01 | Repository reconnaissance: Gradle, SDK, app identity, existing code, CI | OpenCode | DONE | Report reviewed; greenfield Android baseline confirmed against current `main` |
-| P0 | P1-IMPL-02 | Bootstrap Android/Gradle project, minimal launchable app, and reproducible CI debug build | OpenCode | IN PROGRESS | Clean wrapper-based debug build and CI artifact; pinned compatible toolchain; correct app identity; no out-of-scope features |
-| P0 | P1-IMPL-03 | Design foundation and app theme | OpenCode | BLOCKED | Reusable tokens/primitives used by actual screens |
-| P0 | P1-IMPL-04 | Four-destination navigation shell and state restoration | OpenCode | BLOCKED | Navigation and restoration tests pass |
-| P0 | P1-IMPL-05 | Home, Core, Terminal, Systems screen skeletons | OpenCode | BLOCKED | Truthful, accessible screens and empty/disconnected states |
-| P0 | P1-IMPL-06 | Local terminal parser, registry, handlers, bounded transcript | OpenCode | BLOCKED | Required command and safety tests pass |
-| P1 | P1-IMPL-07 | Lifecycle, keyboard, responsive layout, accessibility polish | OpenCode | BLOCKED | Test checklist and device review evidence |
-| P0 | P1-IMPL-08 | Unit/UI tests, lint, CI debug APK artifact | OpenCode | BLOCKED | Successful CI run with downloadable artifact |
-| P0 | P1-IMPL-09 | Independent implementation review and fixes | Hermes; Claude Free optional | BLOCKED | Findings resolved or explicitly accepted by owner |
-| P0 | P1-IMPL-10A | Design compliance and documentation reconciliation | OpenCode | DONE | Systems uses progressive disclosure; D-016/D-017 and relevant handoff docs are reconciled; tests, lint, and debug APK verified |
-| P0 | P1-IMPL-10A.1 | Verification and documentation closure | OpenCode | IMPLEMENTATION COMPLETE | Coordination docs reconciled; Systems refinements complete; CI lint added; unit tests/lint/build pass; Compose UI-test infrastructure gap explicitly reported; commit/report pending |
-| P0 | P1-IMPL-10 | Physical-device acceptance and merge decision | Project owner | BLOCKED | Owner confirms acceptance and explicitly authorizes merge |
+| P0 | P1-IMPL-02 | Bootstrap Android/Gradle project, minimal launchable app, and reproducible CI debug build | OpenCode | DONE | CI tests/build/artifact verified; owner confirmed physical-device installation and launch |
+| P0 | P1-IMPL-03 | Green-on-black design foundation and app theme | OpenCode | DONE | Reusable tokens/primitives implemented and applied; visual device review accepted |
+| P0 | P1-IMPL-04 | Four-destination navigation shell and state restoration | OpenCode | DONE | Navigation/restoration tests and CI pass; owner device acceptance received |
+| P0 | P1-IMPL-05 | Home, Core, Terminal, Systems screen skeletons | OpenCode | DONE | Owner device acceptance received; helper-only JVM test limitation retained as a later verification gap |
+| P0 | P1-IMPL-06 | Local terminal parser, registry, handlers, bounded transcript | OpenCode | DONE | Review findings resolved; source, tests, CI, artifact, and owner device acceptance verified |
+| P1 | P1-IMPL-07 | Lifecycle, keyboard, responsive layout, accessibility polish | OpenCode | DONE | Owner accepted consolidated lifecycle/accessibility behavior after device verification of the rotation fix |
+| P0 | P1-IMPL-08 | Core draft restoration fix and consolidated Phase 1 verification | OpenCode | DONE | Stable NavHost fix verified; owner confirmed draft rotation behavior on-device |
+| P0 | P1-IMPL-09 | Independent implementation review and fixes | Hermes; Claude Free optional | DONE | Independent review completed; findings addressed through P1-IMPL-10A and P1-IMPL-10A.1 |
+| P0 | P1-IMPL-10A | Design compliance and documentation reconciliation | OpenCode | DONE | Systems uses progressive disclosure; D-016/D-017 and relevant handoff docs reconciled; tests, lint, and debug APK verified at `5b5177b` |
+| P0 | P1-IMPL-10A.1 | Verification and documentation closure | OpenCode | DONE | Coordination docs reconciled; Systems refinements complete; CI lint added; 36 unit tests/lint/debug APK verified; Compose UI-test gap reported; commits `d962fb2` and `6c018de` pushed |
+| P0 | P1-IMPL-10B | Architecture compliance | TBD after owner authorization | PLANNED — NOT AUTHORIZED | Not started; requires separate explicit owner authorization |
+| P0 | P1-IMPL-10C | Quality and verification | TBD after owner authorization | PLANNED — NOT AUTHORIZED | Not started; requires separate explicit owner authorization |
+| P0 | P1-IMPL-10 | Physical-device acceptance and merge decision | Project owner | QUEUED | Owner confirms acceptance and explicitly authorizes merge; no merge or release has occurred |
 
 ## Task rules
 
 Every implementation task must specify objective, context, scope, exclusions, files/components likely affected, dependencies, acceptance criteria, branch, and required report. Split work when a task cannot be reviewed or verified independently.
 
-The task board is a status summary, not permission. A task marked queued or in progress does not override the owner's approval requirements.
+The task board is a status summary, not permission. A task marked planned, queued, or in progress does not override the owner's approval requirements.
 
 Update statuses only when supported by a report or repository evidence. Include issue/PR links when tasks are tracked in GitHub Issues.
