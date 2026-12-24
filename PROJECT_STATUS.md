@@ -8,16 +8,16 @@
 
 ## Current state
 
-- **Overall status:** Phase 1 implementation is on `feature/oracle-phase-1-foundation`; P1-IMPL-10A, P1-IMPL-10A.1, and P1-IMPL-10A.3 are complete, and P1-IMPL-10B architecture compliance is implementation-complete and CI-verified, awaiting independent review and owner acceptance. The feature branch has not been merged into `main`, and no release has been made.
+- **Overall status:** Phase 1 implementation is on `feature/oracle-phase-1-foundation`; P1-IMPL-10A, P1-IMPL-10A.1, and P1-IMPL-10A.3 are complete, and P1-IMPL-10B architecture compliance plus its P1-IMPL-10B.1 review-findings correction are implementation-complete and CI-verified, awaiting independent review and owner acceptance. The feature branch has not been merged into `main`, and no release has been made.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** No implementation task is currently authorized. P1-IMPL-10B implementation is complete and under review; P1-IMPL-10C (quality and verification) is planned but not started or authorized.
+- **Implementation authorization:** No implementation task is currently authorized. P1-IMPL-10B.1 implementation is complete and under review; P1-IMPL-10C (quality and verification) is planned but not started or authorized.
 - **Active implementation branch:** `feature/oracle-phase-1-foundation`.
-- **Active implementation task:** None. P1-IMPL-10B implementation is complete; independent review is pending.
-- **Current blocker:** None in implementation. Independent review of P1-IMPL-10B, physical-device verification, and the owner's merge decision remain outstanding review/acceptance steps.
-- **Latest CI-verified implementation commit:** `5d2c1089b7a121f38cb4dede17004813dfa4bdd2` — P1-IMPL-10B architecture compliance.
-- **Latest verified CI run:** [#51645499156](https://github.com/yahyasleem404/oracle-ai/actions/runs/51645499156) — succeeded for exact implementation commit `5d2c1089b7a121f38cb4dede17004813dfa4bdd2`. Unit tests, lint, debug APK assembly, and artifact upload all succeeded.
-- **Latest verified artifact:** [#17792122908](https://github.com/yahyasleem404/oracle-ai/actions/runs/51645499156/artifacts/17792122908), `oracle-debug-apk`, 9,580,106 bytes.
-- **Latest verified checks:** 47 JVM unit tests passed; lint succeeded with 0 errors and 24 warnings (18 prior warnings plus 6 Lifecycle dependency-update notices); debug APK assembly succeeded.
+- **Active implementation task:** None. P1-IMPL-10B.1 implementation is complete; independent review is pending.
+- **Current blocker:** None in implementation. Independent review of P1-IMPL-10B.1, physical-device verification, and the owner's merge decision remain outstanding review/acceptance steps.
+- **Latest CI-verified implementation commit:** `cd7a6a303cb25c66380a77fd49169ca81dbc6a53` — P1-IMPL-10B.1 review-findings correction and verification hardening.
+- **Latest verified CI run:** [#51660112563](https://github.com/yahyasleem404/oracle-ai/actions/runs/51660112563) — succeeded for exact implementation commit `cd7a6a303cb25c66380a77fd49169ca81dbc6a53`. Unit tests, lint, debug APK assembly, and artifact upload all succeeded.
+- **Latest verified artifact:** [#17798486736](https://github.com/yahyasleem404/oracle-ai/actions/runs/51660112563/artifacts/17798486736), `oracle-debug-apk`, 9,580,441 bytes.
+- **Latest verified checks:** 44 JVM unit tests passed (including Robolectric-backed container factory/saved-state tests; 12 misleading helper-only/fake tests removed, 9 meaningful tests added); lint succeeded with 0 errors and 24 warnings; debug APK assembly succeeded. Genuine `OracleNavHost` Compose UI coverage remains a documented gap.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented. P1-IMPL-10C has not started.
 
@@ -55,7 +55,8 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Design compliance and documentation reconciliation (P1-IMPL-10A) | Complete at `5b5177b40f068e1e36c6bc1a2a43e090c1390e0f`; Systems progressive disclosure restored and verified | OpenCode; project owner |
 | Verification and documentation closure (P1-IMPL-10A.1) | Complete at `d962fb2ab1fc42c144e4e8dac20661760e05484d` with report closure at `6c018deee54b8aa9d09d5cea6ba749d0563c7df7`; lint added to CI, documentation reconciled, 36 tests/lint/debug APK verified | OpenCode; project owner |
 | Final documentation consistency fix (P1-IMPL-10A.3) | Complete at `338ee447a232734c5f763450ca609f297a344022`; documentation-only correction | OpenCode; project owner |
-| Architecture compliance (P1-IMPL-10B) | Implementation complete and CI-verified at `5d2c1089b7a121f38cb4dede17004813dfa4bdd2`; 47 JVM tests, lint 0 errors/24 warnings, debug APK/artifact verified; independent review and owner acceptance pending | OpenCode; review pending |
+| Architecture compliance (P1-IMPL-10B) | Implementation complete at `5d2c1089b7a121f38cb4dede17004813dfa4bdd2`; review findings addressed through P1-IMPL-10B.1 at `cd7a6a303cb25c66380a77fd49169ca81dbc6a53`; awaiting independent review and owner acceptance | OpenCode; review pending |
+| Review-findings correction and verification hardening (P1-IMPL-10B.1) | Complete and CI-verified at `cd7a6a303cb25c66380a77fd49169ca81dbc6a53`; 44 JVM tests, lint 0 errors/24 warnings, debug APK/artifact verified; independent review and owner acceptance pending | OpenCode; review pending |
 | Quality and verification (P1-IMPL-10C) | Planned; not started or authorized | TBD after owner authorization |
 | Physical-device acceptance and merge decision (P1-IMPL-10) | Outstanding owner acceptance step | Project owner |
 
@@ -91,10 +92,21 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 - **Verification:** CI run [#51645499156](https://github.com/yahyasleem404/oracle-ai/actions/runs/51645499156) passed for the exact implementation commit: 47 JVM tests, lint 0 errors/24 warnings, debug APK assembly, and artifact upload. Artifact [#17792122908](https://github.com/yahyasleem404/oracle-ai/actions/runs/51645499156/artifacts/17792122908), 9,580,106 bytes.
 - **Report:** `P1-IMPL-10B-oracle-architecture-compliance-report.md`.
 - **Limitation:** Compose UI, TalkBack, and physical-device behavior were not tested automatically; manual device verification remains an owner acceptance step. Existing unrelated lint warnings plus new Lifecycle version notices were not suppressed.
+- **Follow-up:** TARS review findings were addressed in P1-IMPL-10B.1 below.
+
+## P1-IMPL-10B.1 — review-findings correction and verification hardening
+
+- **Status:** IMPLEMENTATION COMPLETE — IN REVIEW (independent review and owner acceptance pending)
+- **Implementation commit:** `cd7a6a303cb25c66380a77fd49169ca81dbc6a53`
+- **Scope:** Split Terminal input/transcript persistence with equality guards (no transcript encode/write on input-only or no-op events); added `CORE_MAX_DRAFT_LENGTH = 4_000` enforcement on Core changes/restoration with restoration-vs-durability documentation; replaced the tautological container assertion with a Robolectric Activity-backed factory ownership and saved-state restoration test; removed stale helper-only screen tests and fake `NavigationPolicy` tests; corrected misleading navigation comments; documented the genuine `OracleNavHost` Compose UI-test gap and required infrastructure; deferred the package-metadata main-thread lookup pending measurement.
+- **Dependencies:** `org.robolectric:robolectric:4.15.1` as `testImplementation` only; no production dependency or DI framework added.
+- **Verification:** CI run [#51660112563](https://github.com/yahyasleem404/oracle-ai/actions/runs/51660112563) passed for exact implementation commit `cd7a6a303cb25c66380a77fd49169ca81dbc6a53`: 44 JVM tests (0 failures), lint 0 errors/24 warnings, debug APK assembly, and artifact upload. Artifact [#17798486736](https://github.com/yahyasleem404/oracle-ai/actions/runs/51660112563/artifacts/17798486736), `oracle-debug-apk`, 9,580,441 bytes.
+- **Report:** `P1-IMPL-10B.1-review-findings-report.md`.
+- **Limitations:** Automated verification remains JVM/Robolectric only; there is no Compose UI test rendering production `OracleNavHost`, no emulator/instrumentation coverage, and no device/TalkBack verification. The main-thread package metadata lookup is deferred pending startup measurement. `SavedStateHandle` remains restoration state, not durable storage.
 
 ## Next action
 
-No implementation task is currently authorized. Return the P1-IMPL-10B report and branch state for independent read-only review and owner review before any merge decision. P1-IMPL-10C remains planned and is not authorized. Do not merge into `main`, create a release, or begin Phase 2 without explicit owner approval.
+No implementation task is currently authorized. Return the P1-IMPL-10B.1 report and branch state for independent read-only review and owner review before any merge decision. P1-IMPL-10C remains planned and is not authorized. Do not merge into `main`, create a release, or begin Phase 2 without explicit owner approval.
 
 ## Update discipline
 

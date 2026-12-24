@@ -216,9 +216,9 @@ For each implementation task, report:
 
 - Phase 1 foundation implementation remains on `feature/oracle-phase-1-foundation` and has not been merged into `main`.
 - P1-IMPL-10A restored the Systems progressive-disclosure design; P1-IMPL-10A.1 added lint to CI and reconciled verification documentation.
-- P1-IMPL-10B added the small application-level manual dependency container and moved Core and Terminal application state into `StateFlow`-based ViewModels while preserving existing behavior and bounded saved-state restoration. Its implementation is awaiting independent review.
-- Verified: 47 JVM unit tests pass, lint reports 0 errors with 24 warnings (18 prior warnings plus 6 Lifecycle dependency-update notices), and debug APK assembly succeeds in CI ([run #51645499156](https://github.com/yahyasleem404/oracle-ai/actions/runs/51645499156), artifact [#17792122908](https://github.com/yahyasleem404/oracle-ai/actions/runs/51645499156/artifacts/17792122908)).
-- Automated tests are JVM-only; Compose interaction and TalkBack behavior have not been proven by automated UI tests. Physical-device verification and merge remain separate owner decisions.
+- P1-IMPL-10B added the small application-level manual dependency container and moved Core and Terminal application state into `StateFlow`-based ViewModels while preserving existing behavior and bounded saved-state restoration. P1-IMPL-10B.1 addressed review findings: split Terminal input/transcript persistence, bounded Core drafts at 4,000 UTF-16 code units, replaced the tautological container assertion with Robolectric-backed factory/restoration coverage, removed misleading helper-only/fake navigation tests, and documented the genuine Navigation Compose UI-test gap. Its implementation is awaiting independent review.
+- Verified: 44 JVM unit tests pass (including Robolectric-backed container/saved-state tests), lint reports 0 errors with 24 warnings, and debug APK assembly succeeds in CI ([run #51660112563](https://github.com/yahyasleem404/oracle-ai/actions/runs/51660112563), artifact [#17798486736](https://github.com/yahyasleem404/oracle-ai/actions/runs/51660112563/artifacts/17798486736)).
+- Automated tests are JVM/Robolectric-only; production `OracleNavHost` Compose behavior, Compose interaction, and TalkBack behavior have not been proven by automated UI tests. Physical-device verification and merge remain separate owner decisions.
 - P1-IMPL-10C (quality and verification) is planned but not started or authorized. Phase 2 capabilities remain planned.
 
 ## Naming and identity
