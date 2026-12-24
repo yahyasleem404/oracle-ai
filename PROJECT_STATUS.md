@@ -10,10 +10,10 @@
 
 - **Overall status:** Phase 1 implementation underway; Android foundation, design system, adaptive navigation, screen skeletons, and local terminal engine are accepted.
 - **Current phase:** Phase 1 — Foundation.
-- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-06 accepted by the owner after independent review, successful CI, and physical-device testing.
+- **Implementation authorization:** Phase 1 scope approved; P1-IMPL-06 accepted after independent review, successful CI, and physical-device testing. P1-IMPL-07 implementation and CI are complete, but owner acceptance is pending one Core draft-restoration defect.
 - **Active implementation branch:** `feature/oracle-phase-1-foundation`.
-- **Current implementation task:** P1-IMPL-07 — lifecycle, keyboard, responsive-layout, and accessibility polish (queued; assignment to be handed to OpenCode).
-- **Current blocker:** No active blocker is recorded. P1-IMPL-06 is complete at commit `c5ff984b50a93eda4111c4e7bc40fad23d3d27e5` on `feature/oracle-phase-1-foundation`. The four independent review findings were resolved and verified in source; CI run [#51557970867](https://github.com/yahyasleem404/oracle-ai/actions/runs/51557970867) succeeded and artifact [#17755837706](https://github.com/yahyasleem404/oracle-ai/actions/runs/51557970867/artifacts/17755837706) was verified. The owner accepted the APK on-device on 2026-12-24. P1-IMPL-05 remains owner-accepted at `e5d3e0dcdec0938ebc678346ad25bbbc46d7dcab`; its disclosed helper-only JVM testing limitation remains a verification gap to address during P1-IMPL-07/08. The feature branch remains unmerged.
+- **Current implementation task:** P1-IMPL-08 — consolidated Core draft-restoration fix and Phase 1 verification (queued for OpenCode).
+- **Current blocker:** Core composer draft is lost on device rotation in the P1-IMPL-07 APK. P1-IMPL-07 implementation commit `d0bdc4f17cba345385855ea4f05a04b1abd5b52d` passed CI run [#51570879727](https://github.com/yahyasleem404/oracle-ai/actions/runs/51570879727); artifact [#17762635072](https://github.com/yahyasleem404/oracle-ai/actions/runs/51570879727/artifacts/17762635072) was verified and installed by the owner. The owner reported all tested behavior good except Core draft restoration on rotation. This is not accepted as complete; fix it in P1-IMPL-08 rather than a standalone micro-task. P1-IMPL-06 remains accepted at `c5ff984b50a93eda4111c4e7bc40fad23d3d27e5`. P1-IMPL-05's helper-only JVM testing limitation remains a verification gap. The feature branch remains unmerged.
 
 The repository documentation describes intended functionality. Do not treat planned capabilities as implemented.
 
@@ -45,10 +45,11 @@ If documents conflict, do not silently choose. Identify the conflict and ask the
 | Adaptive navigation shell (P1-IMPL-04) | Complete; 15 unit tests pass, CI succeeds, owner reports device test “so far so good” | OpenCode; ChatGPT; project owner |
 | Screen skeletons (P1-IMPL-05) | Complete; CI passed and owner accepted on-device | OpenCode; project owner |
 | Local terminal engine (P1-IMPL-06) | Complete; four review findings resolved, source independently reviewed, 36 tests reported passing, CI/artifact verified, owner accepted on-device | OpenCode; ChatGPT; project owner |
+| Lifecycle/keyboard/responsive/accessibility polish (P1-IMPL-07) | Implemented and CI-verified; owner device review passed except Core draft lost on rotation; remains in review pending bundled fix | OpenCode; ChatGPT; project owner |
 
 ## Next action
 
-Prepare and issue the bounded P1-IMPL-07 assignment for lifecycle, keyboard/IME behavior, responsive layout, accessibility, and the outstanding Compose/navigation verification gaps. Continue on `feature/oracle-phase-1-foundation`; verify branch ancestry and clean working tree before implementation. No shell/process execution, arbitrary file access, model-generated command execution, or speculative plugin framework. Do not merge or release without explicit owner approval.
+Prepare and issue P1-IMPL-08 as one consolidated batch: diagnose and fix Core draft loss on rotation; add meaningful tests for the production state/restoration path where the existing toolchain permits; close practical Phase 1 test/lint/build verification gaps; and produce a fresh CI APK. P1-IMPL-07 remains in review until the owner confirms the draft survives rotation. Continue on `feature/oracle-phase-1-foundation`; verify branch ancestry and clean working tree before implementation. No shell/process execution, arbitrary file access, model-generated command execution, or speculative plugin framework. Do not merge or release without explicit owner approval.
 
 ## Distribution direction
 
