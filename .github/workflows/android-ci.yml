@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, "feature/**"]
   pull_request:
-    branches: [main]
+    branches: [main, "feature/oracle-phase-1-foundation", "feature/phase-2-openrouter-chat"]
   workflow_dispatch:
 
 jobs:

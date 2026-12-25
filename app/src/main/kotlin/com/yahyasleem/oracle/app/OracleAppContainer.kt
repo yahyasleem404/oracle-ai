@@ -7,11 +7,16 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.yahyasleem.oracle.AppIdentity
+import androidx.room.Room
 import com.yahyasleem.oracle.data.ai.AndroidAiSettingsStore
 import com.yahyasleem.oracle.data.ai.OpenRouterProvider
+import com.yahyasleem.oracle.data.conversation.ConversationRepositoryImpl
+import com.yahyasleem.oracle.data.conversation.MIGRATION_1_2
+import com.yahyasleem.oracle.data.conversation.OracleDatabase
 import com.yahyasleem.oracle.domain.ai.AiProvider
 import com.yahyasleem.oracle.domain.ai.ApiKeyStore
 import com.yahyasleem.oracle.domain.ai.SelectedModelStore
+import com.yahyasleem.oracle.domain.conversation.ConversationRepository
 import com.yahyasleem.oracle.domain.terminal.TerminalEngine
 import com.yahyasleem.oracle.domain.terminal.TerminalRegistry
 import com.yahyasleem.oracle.domain.terminal.TerminalRuntimeInfo
@@ -31,6 +36,7 @@ class OracleAppContainer(
     val aiProvider: AiProvider,
     val apiKeyStore: ApiKeyStore,
     val selectedModelStore: SelectedModelStore,
+    val conversationRepository: ConversationRepository,
 ) {
     val terminalEngine: TerminalEngine = TerminalEngine(TerminalRegistry(terminalRuntimeInfo))
 
@@ -40,6 +46,7 @@ class OracleAppContainer(
                 provider = aiProvider,
                 apiKeyStore = apiKeyStore,
                 selectedModelStore = selectedModelStore,
+                conversationRepository = conversationRepository,
                 savedStateHandle = createSavedStateHandle(),
             )
         }
@@ -78,11 +85,19 @@ class OracleAppContainer(
                 },
             )
             val settingsStore = AndroidAiSettingsStore(context.applicationContext)
+            val database = Room.databaseBuilder(
+                context.applicationContext,
+                OracleDatabase::class.java,
+                OracleDatabase.DATABASE_NAME,
+            )
+                .addMigrations(MIGRATION_1_2)
+                .build()
             return OracleAppContainer(
                 terminalRuntimeInfo = runtime,
                 aiProvider = OpenRouterProvider(),
                 apiKeyStore = settingsStore,
                 selectedModelStore = settingsStore,
+                conversationRepository = ConversationRepositoryImpl(database.conversationDao()),
             )
         }
     }
