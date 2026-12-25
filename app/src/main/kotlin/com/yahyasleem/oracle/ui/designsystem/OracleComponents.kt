@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 
 /** Flat, near-black container with a subtle hairline border; no shadow or tint. */
 @Composable
@@ -63,6 +64,8 @@ fun OracleStatusTag(
                 vertical = OracleSpacing.xs,
             ),
             style = OracleTypography.monoStatus,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
