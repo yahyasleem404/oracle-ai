@@ -149,6 +149,122 @@ class TerminalParserTest {
         is TerminalTranscriptEntry.Output -> text.length
     }
 
+    @Test fun inputTruncationDoesNotSplitSupplementaryEmojiAtLimit() {
+        val engine = TerminalEngine(registry)
+        val fitting = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 2) + "😀"
+        assertEquals(fitting, engine.updateInput(TerminalUiState(), fitting).input)
+        val prefix = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1)
+        val truncated = engine.updateInput(TerminalUiState(), prefix + "😀tail").input
+        assertEquals(prefix, truncated)
+        assertWellFormedUtf16(truncated)
+    }
+
+    @Test fun inputTruncationDoesNotSplitZwjFlagOrCombiningClustersAtLimit() {
+        val engine = TerminalEngine(registry)
+        val family = "👨\u200D👩\u200D👧\u200D👦"
+        val fittingFamily = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - family.length) + family
+        assertEquals(fittingFamily, engine.updateInput(TerminalUiState(), fittingFamily).input)
+        val familyPrefix = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1)
+        assertEquals(
+            familyPrefix,
+            engine.updateInput(TerminalUiState(), familyPrefix + family).input,
+        )
+
+        val flag = "🇺🇸"
+        assertEquals(
+            "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 3),
+            engine.updateInput(
+                TerminalUiState(),
+                "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 3) + flag,
+            ).input,
+        )
+
+        val combiningPrefix = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1)
+        assertEquals(
+            combiningPrefix,
+            engine.updateInput(TerminalUiState(), combiningPrefix + "e\u0301").input,
+        )
+    }
+
+    @Test fun inputTruncationDropsUnpairedSurrogates() {
+        val engine = TerminalEngine(registry)
+        assertEquals("ab", engine.updateInput(TerminalUiState(), "a\uD800b\uDC00").input)
+        val prefix = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1)
+        val atLimit = engine.updateInput(TerminalUiState(), prefix + "\uD800tail").input
+        assertEquals(prefix + "t", atLimit)
+        assertWellFormedUtf16(atLimit)
+    }
+
+    @Test fun entryAndErrorBoundsDoNotSplitSupplementaryCharacters() {
+        val atLimitText = "x".repeat(TERMINAL_MAX_ENTRY_CHARS - 2) + "😀"
+        val text = TerminalResult.Text(listOf(atLimitText + "tail")).bounded() as TerminalResult.Text
+        assertEquals(atLimitText, text.lines.first())
+        val prefixText = TerminalResult.Text(
+            listOf("x".repeat(TERMINAL_MAX_ENTRY_CHARS - 1) + "😀tail"),
+        ).bounded() as TerminalResult.Text
+        assertEquals("x".repeat(TERMINAL_MAX_ENTRY_CHARS - 1), prefixText.lines.first())
+
+        val error = TerminalResult.Error(
+            "x".repeat(TERMINAL_MAX_ENTRY_CHARS - 1) + "😀tail",
+        ).bounded() as TerminalResult.Error
+        assertEquals("x".repeat(TERMINAL_MAX_ENTRY_CHARS - 1), error.message)
+        assertWellFormedUtf16(error.message)
+    }
+
+    @Test fun savedStateCodecDoesNotSplitSurrogatePairsOrKeepMalformedInput() {
+        val entryPrefix = "x".repeat(TERMINAL_MAX_ENTRY_CHARS - 1)
+        val saved = TerminalSavedStateCodec.save(
+            TerminalUiState(
+                input = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1) + "😀tail",
+                transcript = listOf(TerminalTranscriptEntry.Command(entryPrefix + "😀tail")),
+            ),
+        )
+        val restored = TerminalSavedStateCodec.restore(saved)
+        assertEquals("x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1), restored.input)
+        assertEquals(listOf(TerminalTranscriptEntry.Command(entryPrefix)), restored.transcript)
+        assertWellFormedUtf16(restored.input)
+
+        val malformedRestored = TerminalSavedStateCodec.restore(
+            listOf("a\uD800b", "C3\na\uD800b\n"),
+        )
+        assertEquals("ab", malformedRestored.input)
+        assertEquals(listOf(TerminalTranscriptEntry.Command("ab")), malformedRestored.transcript)
+    }
+
+    @Test fun parserAndSubmitHandleMalformedAndSupplementaryInputSafely() {
+        val engine = TerminalEngine(registry)
+        val submitted = engine.submit(TerminalUiState(input = "😀"))
+        assertEquals(TerminalTranscriptEntry.Command("😀"), submitted.transcript.first())
+        submitted.transcript.forEach { entry ->
+            assertWellFormedUtf16(
+                when (entry) {
+                    is TerminalTranscriptEntry.Command -> entry.text
+                    is TerminalTranscriptEntry.Output -> entry.text
+                },
+            )
+        }
+        val malformed = engine.submit(TerminalUiState(input = "\uD800help"))
+        assertEquals(TerminalTranscriptEntry.Command("help"), malformed.transcript.first())
+    }
+
+    private fun assertWellFormedUtf16(text: String) {
+        var index = 0
+        while (index < text.length) {
+            val char = text[index]
+            when {
+                char.isHighSurrogate() -> {
+                    assertTrue(
+                        "Unpaired high surrogate at $index",
+                        index + 1 < text.length && text[index + 1].isLowSurrogate(),
+                    )
+                    index += 2
+                }
+                char.isLowSurrogate() -> assertTrue("Unpaired low surrogate at $index", false)
+                else -> index++
+            }
+        }
+    }
+
     @Test fun emptySubmissionAddsNothingToTranscript() {
         val engine = TerminalEngine(registry)
         val state = TerminalUiState(input = "   ", transcript = emptyList())

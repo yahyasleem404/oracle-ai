@@ -12,7 +12,7 @@ data class TerminalUiState(
 
 class TerminalEngine(private val registry: TerminalRegistry) {
     fun submit(state: TerminalUiState): TerminalUiState {
-        val rawInput = state.input.take(TERMINAL_MAX_INPUT_LENGTH)
+        val rawInput = truncateTextToLimit(state.input, TERMINAL_MAX_INPUT_LENGTH)
         val parsed = TerminalParser.parse(rawInput)
         if (parsed is ParsedCommand.Empty) return state.copy(input = "")
 
@@ -28,11 +28,13 @@ class TerminalEngine(private val registry: TerminalRegistry) {
         val result = registry.execute(parsed)
         val outputEntries = when (result) {
             is TerminalResult.Text -> result.lines.map {
-                TerminalTranscriptEntry.Output(it.take(TERMINAL_MAX_ENTRY_CHARS)).bounded()
+                TerminalTranscriptEntry.Output(
+                    truncateTextToLimit(it, TERMINAL_MAX_ENTRY_CHARS),
+                ).bounded()
             }
             is TerminalResult.Error -> listOf(
                 TerminalTranscriptEntry.Output(
-                    result.message.take(TERMINAL_MAX_ENTRY_CHARS),
+                    truncateTextToLimit(result.message, TERMINAL_MAX_ENTRY_CHARS),
                     isError = true,
                 ).bounded(),
             )
@@ -44,14 +46,14 @@ class TerminalEngine(private val registry: TerminalRegistry) {
     }
 
     fun updateInput(state: TerminalUiState, input: String): TerminalUiState =
-        state.copy(input = input.take(TERMINAL_MAX_INPUT_LENGTH))
+        state.copy(input = truncateTextToLimit(input, TERMINAL_MAX_INPUT_LENGTH))
 
     fun clear(state: TerminalUiState): TerminalUiState =
         state.copy(input = "", transcript = emptyList())
 }
 
 private fun TerminalTranscriptEntry.Command.bounded(): TerminalTranscriptEntry.Command =
-    copy(text = text.take(TERMINAL_MAX_ENTRY_CHARS))
+    copy(text = truncateTextToLimit(text, TERMINAL_MAX_ENTRY_CHARS))
 
 private fun TerminalTranscriptEntry.Output.bounded(): TerminalTranscriptEntry.Output =
-    copy(text = text.take(TERMINAL_MAX_ENTRY_CHARS))
+    copy(text = truncateTextToLimit(text, TERMINAL_MAX_ENTRY_CHARS))
