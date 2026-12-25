@@ -11,12 +11,15 @@ const val TERMINAL_MAX_SAVED_TRANSCRIPT_CHARS = 10_000
 
 object TerminalSavedStateCodec {
     fun save(state: TerminalUiState): List<String> = listOf(
-        state.input.take(TERMINAL_MAX_INPUT_LENGTH),
+        truncateTextToLimit(state.input, TERMINAL_MAX_INPUT_LENGTH),
         encodeTranscript(state.transcript),
     )
 
     fun restore(saved: List<String>): TerminalUiState {
-        val input = saved.getOrNull(0).orEmpty().take(TERMINAL_MAX_INPUT_LENGTH)
+        val input = truncateTextToLimit(
+            saved.getOrNull(0).orEmpty(),
+            TERMINAL_MAX_INPUT_LENGTH,
+        )
         val encoded = saved.getOrNull(1).orEmpty()
         val transcript = decodeTranscript(encoded)
         return TerminalUiState(input = input, transcript = transcript)
@@ -60,7 +63,10 @@ object TerminalSavedStateCodec {
             val textStart = separator + 1
             val textEnd = textStart + textLength
             if (textEnd >= encoded.length || encoded[textEnd] != '\n') break
-            val text = encoded.substring(textStart, textEnd)
+            val text = truncateTextToLimit(
+                encoded.substring(textStart, textEnd),
+                TERMINAL_MAX_ENTRY_CHARS,
+            )
             entries += when (kind) {
                 'C' -> TerminalTranscriptEntry.Command(text)
                 'E' -> TerminalTranscriptEntry.Output(text, isError = true)
@@ -72,7 +78,7 @@ object TerminalSavedStateCodec {
     }
 
     private fun record(kind: Char, text: String): String {
-        val boundedText = text.take(TERMINAL_MAX_ENTRY_CHARS)
+        val boundedText = truncateTextToLimit(text, TERMINAL_MAX_ENTRY_CHARS)
         return "$kind${boundedText.length}\n$boundedText\n"
     }
 }

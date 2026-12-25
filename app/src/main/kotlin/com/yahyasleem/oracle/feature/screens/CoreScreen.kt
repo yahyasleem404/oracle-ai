@@ -37,6 +37,7 @@ fun CoreScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     CoreScreenContent(
         draft = state.draft,
+        isDraftTruncated = state.isDraftTruncated,
         onDraftChange = viewModel::onDraftChange,
         modifier = modifier,
     )
@@ -47,6 +48,7 @@ private fun CoreScreenContent(
     draft: String,
     onDraftChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    isDraftTruncated: Boolean = false,
 ) {
     val colors = OracleTheme.colors
     val spacing = OracleTheme.spacing
@@ -82,7 +84,17 @@ private fun CoreScreenContent(
                     .heightIn(min = 120.dp),
                 label = { Text(text = stringResource(R.string.core_composer_title)) },
                 placeholder = { Text(text = stringResource(R.string.core_composer_placeholder)) },
-                supportingText = { Text(text = stringResource(R.string.core_draft_note)) },
+                supportingText = {
+                    Text(
+                        text = stringResource(
+                            if (isDraftTruncated) {
+                                R.string.core_draft_limit
+                            } else {
+                                R.string.core_draft_note
+                            },
+                        ),
+                    )
+                },
                 minLines = 4,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = colors.textPrimary,

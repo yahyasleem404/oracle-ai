@@ -1,6 +1,7 @@
 package com.yahyasleem.oracle.feature.screens
 
 import androidx.lifecycle.SavedStateHandle
+import com.yahyasleem.oracle.domain.terminal.TERMINAL_MAX_INPUT_LENGTH
 import com.yahyasleem.oracle.domain.terminal.TerminalEngine
 import com.yahyasleem.oracle.domain.terminal.TerminalRegistry
 import com.yahyasleem.oracle.domain.terminal.TerminalRuntimeInfo
@@ -103,6 +104,61 @@ class TerminalViewModelTest {
 
         assertFalse(savedStateHandle.contains("terminal_input"))
         assertFalse(savedStateHandle.contains("terminal_transcript"))
+    }
+
+    @Test
+    fun emojiInputAtLimit_persistsWholeClustersWithoutTranscriptWrite() {
+        val savedStateHandle = SavedStateHandle()
+        val viewModel = TerminalViewModel(engine, savedStateHandle)
+        val fitting = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 2) + "😀"
+
+        viewModel.onInputChange(fitting)
+
+        assertEquals(fitting, viewModel.uiState.value.input)
+        assertEquals(fitting, savedStateHandle.get<String>("terminal_input"))
+        assertFalse(savedStateHandle.contains("terminal_transcript"))
+    }
+
+    @Test
+    fun emojiInputStraddlingLimit_isTruncatedWholeAndPersistedWithoutTranscriptWrite() {
+        val savedStateHandle = SavedStateHandle()
+        val viewModel = TerminalViewModel(engine, savedStateHandle)
+        val prefix = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1)
+
+        viewModel.onInputChange(prefix + "😀tail")
+
+        assertEquals(prefix, viewModel.uiState.value.input)
+        assertEquals(prefix, savedStateHandle.get<String>("terminal_input"))
+        assertFalse(savedStateHandle.contains("terminal_transcript"))
+    }
+
+    @Test
+    fun oversizedInputAttemptBeyondLimit_isNoOpAndDoesNotWriteTranscript() {
+        val savedStateHandle = SavedStateHandle()
+        val viewModel = TerminalViewModel(engine, savedStateHandle)
+        val prefix = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1)
+        viewModel.onInputChange(prefix + "😀")
+        val before = viewModel.uiState.value
+
+        viewModel.onInputChange(prefix + "😀tail")
+
+        assertEquals(before, viewModel.uiState.value)
+        assertFalse(savedStateHandle.contains("terminal_transcript"))
+    }
+
+    @Test
+    fun malformedRestoredInput_isSanitised() {
+        val viewModel = TerminalViewModel(
+            engine,
+            SavedStateHandle(
+                mapOf(
+                    "terminal_input" to "a\uD800b",
+                    "terminal_transcript" to "",
+                ),
+            ),
+        )
+
+        assertEquals("ab", viewModel.uiState.value.input)
     }
 
     @Test

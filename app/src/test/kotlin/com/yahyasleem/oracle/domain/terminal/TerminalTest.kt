@@ -149,6 +149,189 @@ class TerminalParserTest {
         is TerminalTranscriptEntry.Output -> text.length
     }
 
+    @Test fun inputTruncationDoesNotSplitSupplementaryEmojiAtLimit() {
+        val engine = TerminalEngine(registry)
+        val fitting = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 2) + "😀"
+        assertEquals(fitting, engine.updateInput(TerminalUiState(), fitting).input)
+        val prefix = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1)
+        val truncated = engine.updateInput(TerminalUiState(), prefix + "😀tail").input
+        assertEquals(prefix, truncated)
+        assertWellFormedUtf16(truncated)
+    }
+
+    @Test fun inputTruncationDoesNotSplitZwjFlagOrCombiningClustersAtLimit() {
+        val engine = TerminalEngine(registry)
+        val family = "👨\u200D👩\u200D👧\u200D👦"
+        val fittingFamily = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - family.length) + family
+        assertEquals(fittingFamily, engine.updateInput(TerminalUiState(), fittingFamily).input)
+        val familyPrefix = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1)
+        assertEquals(
+            familyPrefix,
+            engine.updateInput(TerminalUiState(), familyPrefix + family).input,
+        )
+
+        val flag = "🇺🇸"
+        assertEquals(
+            "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 3),
+            engine.updateInput(
+                TerminalUiState(),
+                "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 3) + flag,
+            ).input,
+        )
+
+        val combiningPrefix = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1)
+        assertEquals(
+            combiningPrefix,
+            engine.updateInput(TerminalUiState(), combiningPrefix + "e\u0301").input,
+        )
+    }
+
+    @Test fun inputTruncationDropsUnpairedSurrogates() {
+        val engine = TerminalEngine(registry)
+        assertEquals("ab", engine.updateInput(TerminalUiState(), "a\uD800b\uDC00").input)
+        val prefix = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1)
+        val atLimit = engine.updateInput(TerminalUiState(), prefix + "\uD800tail").input
+        assertEquals(prefix + "t", atLimit)
+        assertWellFormedUtf16(atLimit)
+    }
+
+    @Test fun entryAndErrorBoundsDoNotSplitSupplementaryCharacters() {
+        val atLimitText = "x".repeat(TERMINAL_MAX_ENTRY_CHARS - 2) + "😀"
+        val text = TerminalResult.Text(listOf(atLimitText + "tail")).bounded() as TerminalResult.Text
+        assertEquals(atLimitText, text.lines.first())
+        val prefixText = TerminalResult.Text(
+            listOf("x".repeat(TERMINAL_MAX_ENTRY_CHARS - 1) + "😀tail"),
+        ).bounded() as TerminalResult.Text
+        assertEquals("x".repeat(TERMINAL_MAX_ENTRY_CHARS - 1), prefixText.lines.first())
+
+        val error = TerminalResult.Error(
+            "x".repeat(TERMINAL_MAX_ENTRY_CHARS - 1) + "😀tail",
+        ).bounded() as TerminalResult.Error
+        assertEquals("x".repeat(TERMINAL_MAX_ENTRY_CHARS - 1), error.message)
+        assertWellFormedUtf16(error.message)
+    }
+
+    @Test fun savedStateCodecDoesNotSplitSurrogatePairsOrKeepMalformedInput() {
+        val entryPrefix = "x".repeat(TERMINAL_MAX_ENTRY_CHARS - 1)
+        val saved = TerminalSavedStateCodec.save(
+            TerminalUiState(
+                input = "x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1) + "😀tail",
+                transcript = listOf(TerminalTranscriptEntry.Command(entryPrefix + "😀tail")),
+            ),
+        )
+        val restored = TerminalSavedStateCodec.restore(saved)
+        assertEquals("x".repeat(TERMINAL_MAX_INPUT_LENGTH - 1), restored.input)
+        assertEquals(listOf(TerminalTranscriptEntry.Command(entryPrefix)), restored.transcript)
+        assertWellFormedUtf16(restored.input)
+
+        val malformedRestored = TerminalSavedStateCodec.restore(
+            listOf("a\uD800b", "C3\na\uD800b\n"),
+        )
+        assertEquals("ab", malformedRestored.input)
+        assertEquals(listOf(TerminalTranscriptEntry.Command("ab")), malformedRestored.transcript)
+    }
+
+    @Test fun parserAndSubmitHandleMalformedAndSupplementaryInputSafely() {
+        val engine = TerminalEngine(registry)
+        val submitted = engine.submit(TerminalUiState(input = "😀"))
+        assertEquals(TerminalTranscriptEntry.Command("😀"), submitted.transcript.first())
+        submitted.transcript.forEach { entry ->
+            assertWellFormedUtf16(
+                when (entry) {
+                    is TerminalTranscriptEntry.Command -> entry.text
+                    is TerminalTranscriptEntry.Output -> entry.text
+                },
+            )
+        }
+        val malformed = engine.submit(TerminalUiState(input = "\uD800help"))
+        assertEquals(TerminalTranscriptEntry.Command("help"), malformed.transcript.first())
+    }
+
+    private fun assertWellFormedUtf16(text: String) {
+        var index = 0
+        while (index < text.length) {
+            val char = text[index]
+            when {
+                char.isHighSurrogate() -> {
+                    assertTrue(
+                        "Unpaired high surrogate at $index",
+                        index + 1 < text.length && text[index + 1].isLowSurrogate(),
+                    )
+                    index += 2
+                }
+                char.isLowSurrogate() -> assertTrue("Unpaired low surrogate at $index", false)
+                else -> index++
+            }
+        }
+    }
+
+    @Test fun regionalIndicatorDoesNotGroupOrdinaryFollowingText() {
+        val regionalU = "\uD83C\uDDFA" // U+1F1FA
+        // RI is its own 2-unit cluster; following ASCII stays separate, so a
+        // limit of 2 keeps the indicator instead of dropping both together.
+        assertEquals(regionalU, truncateTextToLimit(regionalU + "abc", maxLength = 2))
+        assertEquals(regionalU + "a", truncateTextToLimit(regionalU + "abc", maxLength = 3))
+        assertEquals(regionalU + "abc", truncateTextToLimit(regionalU + "abc", maxLength = 5))
+        // Ordinary supplementary text after a lone RI is likewise separate.
+        assertEquals(regionalU, truncateTextToLimit(regionalU + "😀", maxLength = 3))
+        assertEquals(regionalU + "😀", truncateTextToLimit(regionalU + "😀", maxLength = 4))
+    }
+
+    @Test fun flagPairIsKeptWholeAndFollowedByOrdinaryText() {
+        val flag = "\uD83C\uDDFA\uD83C\uDDF8" // U+1F1FA U+1F1F8
+        assertEquals(flag, truncateTextToLimit(flag + "abc", maxLength = 4))
+        assertEquals(flag + "a", truncateTextToLimit(flag + "abc", maxLength = 5))
+        assertEquals(flag + "abc", truncateTextToLimit(flag + "abc", maxLength = 7))
+        // Limits inside the pair drop the whole flag rather than splitting it.
+        assertEquals("", truncateTextToLimit(flag + "abc", maxLength = 3))
+        assertEquals("", truncateTextToLimit(flag + "abc", maxLength = 2))
+        assertEquals("", truncateTextToLimit(flag + "abc", maxLength = 1))
+    }
+
+    @Test fun flagPairAtTruncationBoundaryIsNeverSplit() {
+        val flag = "\uD83C\uDDFA\uD83C\uDDF8"
+        val text = "xxx" + flag + "tail"
+        assertEquals("xxx" + flag, truncateTextToLimit(text, maxLength = 7))
+        assertEquals("xxx", truncateTextToLimit(text, maxLength = 6))
+        assertEquals("xxx", truncateTextToLimit(text, maxLength = 5))
+        assertEquals("xxx" + flag + "t", truncateTextToLimit(text, maxLength = 8))
+        assertEquals("ab", truncateTextToLimit("ab" + flag, maxLength = 5))
+        assertEquals("ab" + flag, truncateTextToLimit("ab" + flag, maxLength = 6))
+    }
+
+    @Test fun threeRegionalIndicatorsPairThenLeaveOneUnpaired() {
+        val first = "\uD83C\uDDFA"
+        val second = "\uD83C\uDDF8"
+        val third = "\uD83C\uDDE6" // U+1F1E6
+        val text = first + second + third + "x"
+        // Pair (4 units), then the remaining indicator as its own cluster.
+        assertEquals(first + second, truncateTextToLimit(text, maxLength = 4))
+        assertEquals(first + second, truncateTextToLimit(text, maxLength = 5))
+        assertEquals(first + second + third, truncateTextToLimit(text, maxLength = 6))
+        assertEquals(first + second + third + "x", truncateTextToLimit(text, maxLength = 7))
+        val atSix = truncateTextToLimit(text, maxLength = 6)
+        assertEquals(3, atSix.codePointCount(0, atSix.length))
+    }
+
+    @Test fun regionalIndicatorTruncationStaysWithinLimitAndWellFormed() {
+        val regionalU = "\uD83C\uDDFA"
+        val flag = regionalU + "\uD83C\uDDF8"
+        val inputs = listOf(
+            regionalU + "abc",
+            flag + "abc",
+            "xxx" + flag + "tail",
+            flag + regionalU + "x",
+            regionalU + "😀tail",
+        )
+        for (input in inputs) {
+            for (limit in intArrayOf(1, 2, 3, 4, 5, 6, 7, 8)) {
+                val result = truncateTextToLimit(input, maxLength = limit)
+                assertTrue("length ${result.length} exceeds limit $limit", result.length <= limit)
+                assertWellFormedUtf16(result)
+            }
+        }
+    }
+
     @Test fun emptySubmissionAddsNothingToTranscript() {
         val engine = TerminalEngine(registry)
         val state = TerminalUiState(input = "   ", transcript = emptyList())

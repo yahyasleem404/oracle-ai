@@ -16,7 +16,7 @@ sealed interface ParsedCommand {
 
 object TerminalParser {
     fun parse(input: String): ParsedCommand {
-        val trimmed = input.take(TERMINAL_MAX_INPUT_LENGTH).trim()
+        val trimmed = truncateTextToLimit(input, TERMINAL_MAX_INPUT_LENGTH).trim()
         if (trimmed.isEmpty()) return ParsedCommand.Empty
         val tokens = trimmed.split(Regex("\\s+"))
         val name = tokens.first().lowercase(Locale.ROOT)
@@ -87,14 +87,17 @@ class TerminalRegistry(private val runtime: TerminalRuntimeInfo) {
         TerminalResult.Text(listOf("Supported commands:") + helpEntries())
 
     private fun safeName(name: String): String =
-        name.take(64).filter { it.isLetterOrDigit() || it == '_' || it == '-' }
+        truncateTextToLimit(name, 64).filter { it.isLetterOrDigit() || it == '_' || it == '-' }
 
     companion object
 }
 
 fun TerminalResult.bounded(): TerminalResult = when (this) {
     is TerminalResult.Text -> TerminalResult.Text(
-        lines.take(TERMINAL_MAX_TRANSCRIPT_ENTRIES).map { it.take(TERMINAL_MAX_ENTRY_CHARS) },
+        lines.take(TERMINAL_MAX_TRANSCRIPT_ENTRIES).map {
+            truncateTextToLimit(it, TERMINAL_MAX_ENTRY_CHARS)
+        },
     )
-    is TerminalResult.Error -> TerminalResult.Error(message.take(TERMINAL_MAX_ENTRY_CHARS))
+    is TerminalResult.Error ->
+        TerminalResult.Error(truncateTextToLimit(message, TERMINAL_MAX_ENTRY_CHARS))
 }
