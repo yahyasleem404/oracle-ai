@@ -29,6 +29,24 @@
     <string name="core_send">Send</string>
     <string name="core_cancel">Cancel</string>
     <string name="core_generating">Generating…</string>
+    <string name="core_conversations">Conversations</string>
+    <string name="core_conversations_short">History</string>
+    <string name="core_new_conversation">New chat</string>
+    <string name="core_history_search_label">Search conversations</string>
+    <string name="core_history_search_placeholder">Search titles and messages…</string>
+    <string name="core_no_conversations">No conversations yet.</string>
+    <string name="core_no_search_results">No conversations match your search.</string>
+    <string name="core_current_conversation">Current</string>
+    <string name="core_archived_label">Archived</string>
+    <string name="core_rename">Rename</string>
+    <string name="core_archive">Archive</string>
+    <string name="core_unarchive">Unarchive</string>
+    <string name="core_delete">Delete</string>
+    <string name="core_delete_title">Delete conversation</string>
+    <string name="core_delete_message">Delete “%1$s” and all its messages? This cannot be undone.</string>
+    <string name="core_save">Save</string>
+    <string name="core_close">Close</string>
+    <string name="core_retry">Retry</string>
     <string name="core_role_user">You</string>
     <string name="core_role_assistant">Assistant</string>
 

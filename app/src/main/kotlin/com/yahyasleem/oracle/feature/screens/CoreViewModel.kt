@@ -11,11 +11,16 @@ import com.yahyasleem.oracle.domain.ai.ChatRequest
 import com.yahyasleem.oracle.domain.ai.ChatRole
 import com.yahyasleem.oracle.domain.ai.ChatStreamEvent
 import com.yahyasleem.oracle.domain.ai.SelectedModelStore
+import com.yahyasleem.oracle.domain.conversation.Conversation
+import com.yahyasleem.oracle.domain.conversation.ConversationRepository
+import com.yahyasleem.oracle.domain.conversation.ConversationSearchResult
+import com.yahyasleem.oracle.domain.conversation.MessageStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -25,15 +30,19 @@ import kotlinx.coroutines.launch
  * 4,000 matches the terminal's per-entry bound and keeps the draft comfortably
  * within Android saved-state limits without introducing durable document
  * storage. [SavedStateHandle] exists only for activity-recreation/restoration;
- * it is not durable document storage.
+ * it is not durable document storage. Conversation history itself is durable
+ * in the Room-backed [ConversationRepository].
  */
 const val CORE_MAX_DRAFT_LENGTH = 4_000
 
-/** Upper bound on retained in-memory conversation messages. */
+/** Upper bound on retained in-memory conversation messages in UI state. */
 const val CORE_MAX_MESSAGES = 100
 
 /** Upper bound on a single streamed assistant message, in UTF-16 units. */
 const val CORE_MAX_ASSISTANT_CHARS = 32_000
+
+/** Minimum interval between persisted streaming-content writes. */
+const val STREAM_PERSIST_INTERVAL_MILLIS = 500L
 
 enum class ChatUiRole {
     USER,
@@ -41,17 +50,18 @@ enum class ChatUiRole {
 }
 
 data class ChatUiMessage(
+    val id: String = "",
     val role: ChatUiRole,
     val content: String,
     val isError: Boolean = false,
     val isStreaming: Boolean = false,
+    /** Failed assistant generation that can be retried in place. */
+    val isFailed: Boolean = false,
 )
 
 /**
- * Immutable Core state. Note there is deliberately no durable conversation
- * history in Phase 2: messages live in memory for this process (draft text
- * additionally survives activity recreation via [SavedStateHandle]);
- * durable history belongs to Phase 3.
+ * Immutable Core state. Messages mirror the active persisted conversation;
+ * [historyConversations] mirrors the repository list for the history UI.
  */
 data class CoreUiState(
     val draft: String = "",
@@ -60,13 +70,23 @@ data class CoreUiState(
     val hasApiKey: Boolean = false,
     val selectedModelId: String? = null,
     val errorMessage: String? = null,
+    val conversationId: String? = null,
+    val conversationTitle: String? = null,
+    val historyConversations: List<Conversation> = emptyList(),
+    val historySearchQuery: String = "",
+    val historySearchResults: List<ConversationSearchResult> = emptyList(),
+    val isHistoryVisible: Boolean = false,
+    val isLoadingConversation: Boolean = false,
+    val pendingDeleteConversationId: String? = null,
 )
 
 class CoreViewModel(
     private val provider: AiProvider,
     private val apiKeyStore: ApiKeyStore,
     private val selectedModelStore: SelectedModelStore,
+    private val conversationRepository: ConversationRepository,
     private val savedStateHandle: SavedStateHandle,
+    private val clock: () -> Long = { System.currentTimeMillis() },
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
         CoreUiState(
@@ -79,6 +99,32 @@ class CoreViewModel(
     val uiState: StateFlow<CoreUiState> = _uiState.asStateFlow()
 
     private var sendJob: Job? = null
+    private var searchJob: Job? = null
+    private var activeAssistantMessageId: String? = null
+
+    init {
+        viewModelScope.launch {
+            conversationRepository.observeConversations(includeArchived = true).collect { conversations ->
+                _uiState.update { it.copy(historyConversations = conversations) }
+            }
+        }
+        viewModelScope.launch {
+            val latest = conversationRepository.latestConversation() ?: return@launch
+            val messages = conversationRepository.loadMessages(latest.id)
+            _uiState.update { current ->
+                // Only auto-resume when nothing else has started meanwhile.
+                if (current.conversationId == null && current.messages.isEmpty() && !current.isSending) {
+                    current.copy(
+                        conversationId = latest.id,
+                        conversationTitle = latest.title,
+                        messages = messages.map { it.toUiMessage() }.takeLast(CORE_MAX_MESSAGES),
+                    )
+                } else {
+                    current
+                }
+            }
+        }
+    }
 
     fun onDraftChange(draft: String) {
         val boundedDraft = draft.take(CORE_MAX_DRAFT_LENGTH)
@@ -126,57 +172,98 @@ class CoreViewModel(
             return
         }
 
-        val history = (current.messages
-            .filter { !it.isError && !it.isStreaming }
-            .map { message ->
-                ChatMessage(
-                    role = if (message.role == ChatUiRole.USER) ChatRole.USER else ChatRole.ASSISTANT,
-                    content = message.content,
-                )
-            } + ChatMessage(ChatRole.USER, text))
-            .takeLast(CORE_MAX_MESSAGES)
-
-        val withUserMessage = (current.messages +
-            ChatUiMessage(ChatUiRole.USER, text) +
-            ChatUiMessage(ChatUiRole.ASSISTANT, content = "", isStreaming = true))
-            .takeLast(CORE_MAX_MESSAGES)
         savedStateHandle[KEY_DRAFT] = ""
-        _uiState.value = current.copy(
-            draft = "",
-            messages = withUserMessage,
-            isSending = true,
-            hasApiKey = true,
-            selectedModelId = modelId,
-            errorMessage = null,
-        )
+        _uiState.update {
+            it.copy(draft = "", isSending = true, hasApiKey = true, selectedModelId = modelId, errorMessage = null)
+        }
 
         sendJob = viewModelScope.launch {
-            val assistantText = StringBuilder()
-            try {
-                provider.streamChat(ChatRequest(modelId, history), apiKey).collect { event ->
-                    when (event) {
-                        is ChatStreamEvent.Delta -> {
-                            assistantText.append(event.text)
-                            if (assistantText.length > CORE_MAX_ASSISTANT_CHARS) {
-                                assistantText.setLength(CORE_MAX_ASSISTANT_CHARS)
-                            }
-                            updateStreamingMessage(assistantText.toString())
-                        }
-                        is ChatStreamEvent.Completed -> Unit
+            // Persist first: create/resume the conversation and save the user
+            // message before any provider request begins.
+            val conversationId = ensureConversationId()
+            val savedUserMessage = conversationRepository.saveUserMessage(conversationId, text)
+            // The first user message may have derived the conversation title.
+            val refreshedTitle = conversationRepository.getConversation(conversationId)?.title
+            if (refreshedTitle != null) {
+                _uiState.update { current ->
+                    if (current.conversationId == conversationId) {
+                        current.copy(conversationTitle = refreshedTitle)
+                    } else {
+                        current
                     }
                 }
-                finishStreamingMessage()
-            } catch (e: CancellationException) {
-                finishCancelledMessage(assistantText.toString())
-                throw e
-            } catch (e: AiProviderException) {
-                finishWithError(assistantText.toString(), friendlyAiErrorMessage(e))
-            } catch (e: Exception) {
-                finishWithError(
-                    assistantText.toString(),
-                    "The chat request failed. Try again.",
+            }
+            val assistantMessage = conversationRepository.appendAssistantMessage(conversationId)
+            activeAssistantMessageId = assistantMessage.id
+            val history = completedHistory(conversationId)
+            val persisted = conversationRepository.observeMessages(conversationId).first()
+            showPersistedMessages(conversationId, persisted.map { it.toUiMessage() })
+
+            runGeneration(
+                assistantMessageId = assistantMessage.id,
+                request = ChatRequest(modelId, history),
+                apiKey = apiKey,
+            )
+            @Suppress("UNUSED_EXPRESSION")
+            savedUserMessage
+        }
+    }
+
+    /** Retries a failed assistant message in place, without duplicating other messages. */
+    fun onRetry(messageId: String) {
+        val current = _uiState.value
+        if (current.isSending || messageId.isBlank()) return
+        val target = current.messages.firstOrNull { it.id == messageId } ?: return
+        if (!target.isFailed || target.role != ChatUiRole.ASSISTANT) return
+        val conversationId = current.conversationId ?: return
+
+        val apiKey = apiKeyStore.loadApiKey()
+        if (apiKey.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(
+                    hasApiKey = false,
+                    errorMessage = "Add your OpenRouter API key in Systems → Intelligence " +
+                        "to send messages.",
                 )
             }
+            return
+        }
+        val modelId = selectedModelStore.selectedModelId()
+        if (modelId.isNullOrBlank()) {
+            _uiState.update {
+                it.copy(
+                    hasApiKey = true,
+                    selectedModelId = null,
+                    errorMessage = "Select a model in Systems → Intelligence before sending.",
+                )
+            }
+            return
+        }
+
+        sendJob = viewModelScope.launch {
+            val reset = conversationRepository.retryFailedMessage(messageId) ?: return@launch
+            activeAssistantMessageId = reset.id
+            _uiState.update { state ->
+                state.copy(
+                    isSending = true,
+                    hasApiKey = true,
+                    selectedModelId = modelId,
+                    errorMessage = null,
+                    messages = state.messages.map { message ->
+                        if (message.id == reset.id) {
+                            message.copy(content = "", isError = false, isFailed = false, isStreaming = true)
+                        } else {
+                            message
+                        }
+                    },
+                )
+            }
+            val history = completedHistory(conversationId)
+            runGeneration(
+                assistantMessageId = reset.id,
+                request = ChatRequest(modelId, history),
+                apiKey = apiKey,
+            )
         }
     }
 
@@ -184,73 +271,370 @@ class CoreViewModel(
         sendJob?.cancel()
     }
 
-    override fun onCleared() {
-        sendJob?.cancel()
-        super.onCleared()
+    // -- Conversation management -------------------------------------------
+
+    fun onShowHistory() {
+        _uiState.update { it.copy(isHistoryVisible = true) }
     }
 
-    private fun updateStreamingMessage(content: String) {
+    fun onDismissHistory() {
+        _uiState.update { it.copy(isHistoryVisible = false, pendingDeleteConversationId = null) }
+    }
+
+    fun onNewConversation() {
+        abandonActiveGeneration()
+        savedStateHandle[KEY_DRAFT] = ""
         _uiState.update { current ->
-            current.copy(messages = current.messages.replaceStreaming(content))
+            current.copy(
+                conversationId = null,
+                conversationTitle = null,
+                messages = emptyList(),
+                draft = "",
+                errorMessage = null,
+                isSending = false,
+                isLoadingConversation = false,
+                isHistoryVisible = false,
+                pendingDeleteConversationId = null,
+            )
         }
     }
 
-    private fun finishStreamingMessage() {
+    fun onOpenConversation(conversationId: String) {
+        if (conversationId == _uiState.value.conversationId) {
+            onDismissHistory()
+            return
+        }
+        abandonActiveGeneration()
+        savedStateHandle[KEY_DRAFT] = ""
+        _uiState.update {
+            it.copy(
+                isLoadingConversation = true,
+                isHistoryVisible = false,
+                pendingDeleteConversationId = null,
+                draft = "",
+                errorMessage = null,
+                isSending = false,
+            )
+        }
+        viewModelScope.launch {
+            val conversation = conversationRepository.getConversation(conversationId)
+            val messages = conversationRepository.loadMessages(conversationId)
+            _uiState.update { current ->
+                current.copy(
+                    conversationId = conversationId,
+                    conversationTitle = conversation?.title,
+                    messages = messages.map { it.toUiMessage() }.takeLast(CORE_MAX_MESSAGES),
+                    isLoadingConversation = false,
+                    isSending = false,
+                )
+            }
+        }
+    }
+
+    fun onHistorySearchChange(query: String) {
+        _uiState.update { it.copy(historySearchQuery = query) }
+        searchJob?.cancel()
+        if (query.trim().isEmpty()) {
+            _uiState.update { it.copy(historySearchResults = emptyList()) }
+            return
+        }
+        searchJob = viewModelScope.launch {
+            val results = conversationRepository.searchConversations(query)
+            _uiState.update { current ->
+                if (current.historySearchQuery == query) {
+                    current.copy(historySearchResults = results)
+                } else {
+                    current
+                }
+            }
+        }
+    }
+
+    fun onRenameConversation(conversationId: String, title: String) {
+        viewModelScope.launch {
+            conversationRepository.renameConversation(conversationId, title)
+            val renamed = conversationRepository.getConversation(conversationId)
+            _uiState.update { current ->
+                if (current.conversationId == conversationId && renamed != null) {
+                    current.copy(conversationTitle = renamed.title)
+                } else {
+                    current
+                }
+            }
+        }
+    }
+
+    fun onSetArchived(conversationId: String, archived: Boolean) {
+        viewModelScope.launch {
+            conversationRepository.setArchived(conversationId, archived)
+        }
+    }
+
+    fun onRequestDeleteConversation(conversationId: String) {
+        _uiState.update { it.copy(pendingDeleteConversationId = conversationId) }
+    }
+
+    fun onDismissDeleteConversation() {
+        _uiState.update { it.copy(pendingDeleteConversationId = null) }
+    }
+
+    fun onConfirmDeleteConversation() {
+        val conversationId = _uiState.value.pendingDeleteConversationId ?: return
+        if (conversationId == _uiState.value.conversationId) {
+            abandonActiveGeneration()
+        }
+        _uiState.update { it.copy(pendingDeleteConversationId = null) }
+        viewModelScope.launch {
+            conversationRepository.deleteConversation(conversationId)
+            if (_uiState.value.conversationId == conversationId) {
+                savedStateHandle[KEY_DRAFT] = ""
+                _uiState.update { current ->
+                    current.copy(
+                        conversationId = null,
+                        conversationTitle = null,
+                        messages = emptyList(),
+                        draft = "",
+                        errorMessage = null,
+                        isSending = false,
+                    )
+                }
+            }
+        }
+    }
+
+    override fun onCleared() {
+        sendJob?.cancel()
+        searchJob?.cancel()
+        super.onCleared()
+    }
+
+    // -- Generation internals ----------------------------------------------
+
+    private suspend fun ensureConversationId(): String {
+        val existing = _uiState.value.conversationId
+        if (existing != null) return existing
+        val created = conversationRepository.createConversation()
+        _uiState.update { current ->
+            if (current.conversationId == null) {
+                current.copy(conversationId = created.id, conversationTitle = created.title)
+            } else {
+                current
+            }
+        }
+        return _uiState.value.conversationId ?: created.id
+    }
+
+    private suspend fun completedHistory(conversationId: String): List<ChatMessage> =
+        // observeMessages (not loadMessages) so a live STREAMING placeholder
+        // is not normalised to CANCELLED as a side effect.
+        conversationRepository.observeMessages(conversationId).first()
+            .filter { it.status == MessageStatus.COMPLETED }
+            .takeLast(CORE_MAX_MESSAGES)
+            .map { message ->
+                ChatMessage(
+                    role = if (message.role == ChatRole.USER) ChatRole.USER else ChatRole.ASSISTANT,
+                    content = message.content,
+                )
+            }
+
+    private fun showPersistedMessages(conversationId: String, messages: List<ChatUiMessage>) {
+        _uiState.update { current ->
+            if (current.conversationId != null && current.conversationId != conversationId) {
+                current
+            } else {
+                current.copy(
+                    conversationId = conversationId,
+                    messages = messages.takeLast(CORE_MAX_MESSAGES),
+                )
+            }
+        }
+    }
+
+    private suspend fun runGeneration(
+        assistantMessageId: String,
+        request: ChatRequest,
+        apiKey: String,
+    ) {
+        val assistantText = StringBuilder()
+        var lastPersistMillis = 0L
+        try {
+            provider.streamChat(request, apiKey).collect { event ->
+                when (event) {
+                    is ChatStreamEvent.Delta -> {
+                        assistantText.append(event.text)
+                        if (assistantText.length > CORE_MAX_ASSISTANT_CHARS) {
+                            assistantText.setLength(CORE_MAX_ASSISTANT_CHARS)
+                        }
+                        val content = assistantText.toString()
+                        updateStreamingMessage(assistantMessageId, content)
+                        val now = clock()
+                        if (now - lastPersistMillis >= STREAM_PERSIST_INTERVAL_MILLIS) {
+                            lastPersistMillis = now
+                            conversationRepository.updateAssistantMessage(
+                                assistantMessageId,
+                                content,
+                                MessageStatus.STREAMING,
+                                touchConversation = false,
+                            )
+                        }
+                    }
+                    is ChatStreamEvent.Completed -> Unit
+                }
+            }
+            val finalContent = assistantText.toString()
+            conversationRepository.updateAssistantMessage(
+                assistantMessageId,
+                finalContent,
+                MessageStatus.COMPLETED,
+                touchConversation = true,
+            )
+            finishGenerationMessage(assistantMessageId, finalContent)
+        } catch (e: CancellationException) {
+            val partial = assistantText.toString()
+            if (partial.isBlank()) {
+                conversationRepository.discardMessage(assistantMessageId)
+            } else {
+                conversationRepository.updateAssistantMessage(
+                    assistantMessageId,
+                    partial,
+                    MessageStatus.CANCELLED,
+                    touchConversation = true,
+                )
+            }
+            finishCancelledMessage(assistantMessageId, partial)
+            throw e
+        } catch (e: AiProviderException) {
+            finishWithError(assistantMessageId, assistantText.toString(), friendlyAiErrorMessage(e))
+        } catch (e: Exception) {
+            finishWithError(
+                assistantMessageId,
+                assistantText.toString(),
+                "The chat request failed. Try again.",
+            )
+        }
+    }
+
+    private suspend fun finishWithError(
+        assistantMessageId: String,
+        partialContent: String,
+        friendlyMessage: String,
+    ) {
+        val persistedContent = partialContent.ifBlank { friendlyMessage }
+        conversationRepository.updateAssistantMessage(
+            assistantMessageId,
+            persistedContent,
+            MessageStatus.FAILED,
+            touchConversation = true,
+        )
+        _uiState.update { current ->
+            if (activeAssistantMessageId != assistantMessageId) {
+                current.copy(isSending = false, errorMessage = friendlyMessage)
+            } else {
+                current.copy(
+                    messages = current.messages.replaceById(
+                        assistantMessageId,
+                        content = persistedContent,
+                        isError = true,
+                        isFailed = true,
+                        isStreaming = false,
+                    ),
+                    isSending = false,
+                    errorMessage = friendlyMessage,
+                )
+            }
+        }
+        if (activeAssistantMessageId == assistantMessageId) {
+            activeAssistantMessageId = null
+        }
+    }
+
+    private fun finishGenerationMessage(assistantMessageId: String, content: String) {
         _uiState.update { current ->
             current.copy(
-                messages = current.messages.replaceStreaming(
-                    current.messages.lastStreamingContent(),
+                messages = current.messages.replaceById(
+                    assistantMessageId,
+                    content = content,
+                    isError = false,
+                    isFailed = false,
                     isStreaming = false,
                 ),
                 isSending = false,
             )
         }
+        if (activeAssistantMessageId == assistantMessageId) {
+            activeAssistantMessageId = null
+        }
     }
 
-    private fun finishCancelledMessage(partialContent: String) {
+    private fun finishCancelledMessage(assistantMessageId: String, partialContent: String) {
         _uiState.update { current ->
             val messages = if (partialContent.isBlank()) {
-                current.messages.filter { !it.isStreaming }
+                current.messages.filter { it.id != assistantMessageId }
             } else {
-                current.messages.replaceStreaming(partialContent, isStreaming = false)
+                current.messages.replaceById(
+                    assistantMessageId,
+                    content = partialContent,
+                    isError = false,
+                    isFailed = false,
+                    isStreaming = false,
+                )
             }
             current.copy(messages = messages, isSending = false)
         }
-    }
-
-    private fun finishWithError(partialContent: String, friendlyMessage: String) {
-        _uiState.update { current ->
-            val messages = if (partialContent.isBlank()) {
-                current.messages.replaceStreaming(
-                    friendlyMessage,
-                    isError = true,
-                    isStreaming = false,
-                )
-            } else {
-                current.messages.replaceStreaming(partialContent, isStreaming = false)
-            }
-            current.copy(messages = messages, isSending = false, errorMessage = friendlyMessage)
+        if (activeAssistantMessageId == assistantMessageId) {
+            activeAssistantMessageId = null
         }
     }
 
-    private fun List<ChatUiMessage>.replaceStreaming(
+    private fun updateStreamingMessage(assistantMessageId: String, content: String) {
+        _uiState.update { current ->
+            current.copy(
+                messages = current.messages.replaceById(
+                    assistantMessageId,
+                    content = content,
+                    isError = false,
+                    isFailed = false,
+                    isStreaming = true,
+                ),
+            )
+        }
+    }
+
+    private fun abandonActiveGeneration() {
+        activeAssistantMessageId = null
+        sendJob?.cancel()
+        sendJob = null
+    }
+
+    private fun List<ChatUiMessage>.replaceById(
+        messageId: String,
         content: String,
-        isError: Boolean = false,
-        isStreaming: Boolean = true,
+        isError: Boolean,
+        isFailed: Boolean,
+        isStreaming: Boolean,
     ): List<ChatUiMessage> {
-        val index = indexOfLast { it.isStreaming }
+        val index = indexOfFirst { it.id == messageId }
         if (index < 0) return this
         return toMutableList().apply {
             this[index] = this[index].copy(
                 content = content,
                 isError = isError,
+                isFailed = isFailed,
                 isStreaming = isStreaming,
             )
         }
     }
 
-    private fun List<ChatUiMessage>.lastStreamingContent(): String =
-        lastOrNull { it.isStreaming }?.content.orEmpty()
+    private fun com.yahyasleem.oracle.domain.conversation.ConversationMessage.toUiMessage(
+        isStreaming: Boolean = this.status == MessageStatus.STREAMING,
+    ): ChatUiMessage = ChatUiMessage(
+        id = id,
+        role = if (role == ChatRole.USER) ChatUiRole.USER else ChatUiRole.ASSISTANT,
+        content = content,
+        isError = status == MessageStatus.FAILED,
+        isStreaming = isStreaming,
+        isFailed = status == MessageStatus.FAILED,
+    )
 
     private companion object {
         const val KEY_DRAFT = "core_draft"

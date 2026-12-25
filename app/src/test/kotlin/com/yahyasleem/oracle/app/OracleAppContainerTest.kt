@@ -7,6 +7,7 @@ import com.yahyasleem.oracle.domain.terminal.TerminalRuntimeInfo
 import com.yahyasleem.oracle.domain.terminal.TerminalTranscriptEntry
 import com.yahyasleem.oracle.domain.terminal.TerminalUiState
 import com.yahyasleem.oracle.ai.FakeAiProvider
+import com.yahyasleem.oracle.ai.FakeConversationRepository
 import com.yahyasleem.oracle.ai.InMemoryApiKeyStore
 import com.yahyasleem.oracle.ai.InMemorySelectedModelStore
 import com.yahyasleem.oracle.feature.screens.TerminalViewModel
@@ -31,6 +32,7 @@ class OracleAppContainerTest {
         aiProvider = FakeAiProvider(),
         apiKeyStore = InMemoryApiKeyStore(),
         selectedModelStore = InMemorySelectedModelStore(),
+        conversationRepository = FakeConversationRepository(),
     )
 
     @Test

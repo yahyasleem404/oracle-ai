@@ -3,7 +3,9 @@ package com.yahyasleem.oracle.feature.screens
 import androidx.lifecycle.SavedStateHandle
 import com.yahyasleem.oracle.ai.FakeAiProvider
 import com.yahyasleem.oracle.ai.InMemoryApiKeyStore
+import com.yahyasleem.oracle.ai.FakeConversationRepository
 import com.yahyasleem.oracle.ai.InMemorySelectedModelStore
+import com.yahyasleem.oracle.domain.conversation.MessageStatus
 import com.yahyasleem.oracle.domain.ai.AiErrorKind
 import com.yahyasleem.oracle.domain.ai.AiProviderException
 import com.yahyasleem.oracle.domain.ai.ChatStreamEvent
@@ -44,21 +46,25 @@ class CoreViewModelTest {
         provider: FakeAiProvider = FakeAiProvider(),
         apiKeyStore: InMemoryApiKeyStore = InMemoryApiKeyStore(),
         selectedModelStore: InMemorySelectedModelStore = InMemorySelectedModelStore(),
+        conversationRepository: FakeConversationRepository = FakeConversationRepository(),
     ): CoreViewModel = CoreViewModel(
         provider = provider,
         apiKeyStore = apiKeyStore,
         selectedModelStore = selectedModelStore,
+        conversationRepository = conversationRepository,
         savedStateHandle = savedStateHandle,
     )
 
     private fun configuredViewModel(
         provider: FakeAiProvider = FakeAiProvider(),
         savedStateHandle: SavedStateHandle = SavedStateHandle(),
+        conversationRepository: FakeConversationRepository = FakeConversationRepository(),
     ): CoreViewModel = createViewModel(
         savedStateHandle = savedStateHandle,
         provider = provider,
         apiKeyStore = InMemoryApiKeyStore("test-key-value"),
         selectedModelStore = InMemorySelectedModelStore("test/model-a"),
+        conversationRepository = conversationRepository,
     )
 
     @Test
@@ -334,6 +340,175 @@ class CoreViewModelTest {
         advanceUntilIdle()
 
         assertTrue(provider.chatRequests.isEmpty())
+        assertTrue(viewModel.uiState.value.messages.isEmpty())
+    }
+    @Test
+    fun onSend_persistsUserAndAssistantMessagesAndDerivesTitle() = runTest {
+        val repository = FakeConversationRepository()
+        val viewModel = configuredViewModel(conversationRepository = repository)
+        viewModel.onDraftChange("Say hello")
+
+        viewModel.onSend()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        val conversationId = state.conversationId!!
+        assertEquals("Say hello", state.conversationTitle)
+        val persisted = repository.loadMessages(conversationId)
+        assertEquals(listOf("Say hello", "Hello world"), persisted.map { it.content })
+        assertEquals(MessageStatus.COMPLETED, persisted[1].status)
+        assertEquals("Say hello", repository.getConversation(conversationId)?.title)
+    }
+
+    @Test
+    fun onSend_failurePersistsFailedMessageAndRetryRegeneratesInPlace() = runTest {
+        val repository = FakeConversationRepository()
+        val provider = FakeAiProvider().apply {
+            streamHandler = {
+                flow {
+                    throw AiProviderException(AiErrorKind.RATE_LIMITED, httpStatus = 429)
+                }
+            }
+        }
+        val viewModel = configuredViewModel(provider = provider, conversationRepository = repository)
+        viewModel.onDraftChange("hello")
+        viewModel.onSend()
+        advanceUntilIdle()
+
+        val conversationId = viewModel.uiState.value.conversationId!!
+        val failedUi = viewModel.uiState.value.messages.last()
+        assertTrue(failedUi.isFailed)
+        val persistedAfterFailure = repository.loadMessages(conversationId)
+        assertEquals(2, persistedAfterFailure.size)
+        assertEquals(MessageStatus.FAILED, persistedAfterFailure[1].status)
+        assertEquals(failedUi.id, persistedAfterFailure[1].id)
+
+        provider.streamHandler = {
+            flowOf(ChatStreamEvent.Delta("recovered"), ChatStreamEvent.Completed("stop"))
+        }
+        viewModel.onRetry(failedUi.id)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertEquals(2, state.messages.size)
+        assertEquals(failedUi.id, state.messages[1].id)
+        assertEquals("recovered", state.messages[1].content)
+        assertFalse(state.messages[1].isFailed)
+        val persistedAfterRetry = repository.loadMessages(conversationId)
+        assertEquals(2, persistedAfterRetry.size)
+        assertEquals(MessageStatus.COMPLETED, persistedAfterRetry[1].status)
+        assertEquals("recovered", persistedAfterRetry[1].content)
+        // Retry context contains only the completed user message.
+        assertEquals(
+            listOf("hello"),
+            provider.chatRequests.last().messages.map { it.content },
+        )
+    }
+
+    @Test
+    fun reopeningViewModel_restoresLatestConversationAndSendsWithItsHistory() = runTest {
+        val repository = FakeConversationRepository()
+        val provider = FakeAiProvider()
+        val first = configuredViewModel(provider = provider, conversationRepository = repository)
+        first.onDraftChange("first question")
+        first.onSend()
+        advanceUntilIdle()
+        val conversationId = first.uiState.value.conversationId!!
+
+        val reopened = configuredViewModel(provider = provider, conversationRepository = repository)
+        advanceUntilIdle()
+
+        assertEquals(conversationId, reopened.uiState.value.conversationId)
+        assertEquals(
+            listOf("first question", "Hello world"),
+            reopened.uiState.value.messages.map { it.content },
+        )
+
+        reopened.onDraftChange("follow up")
+        reopened.onSend()
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf("first question", "Hello world", "follow up"),
+            provider.chatRequests.last().messages.map { it.content },
+        )
+    }
+
+    @Test
+    fun newConversation_startsFreshWithoutOverwritingPrevious() = runTest {
+        val repository = FakeConversationRepository()
+        val viewModel = configuredViewModel(conversationRepository = repository)
+        viewModel.onDraftChange("first")
+        viewModel.onSend()
+        advanceUntilIdle()
+        val firstId = viewModel.uiState.value.conversationId!!
+
+        viewModel.onNewConversation()
+        assertNull(viewModel.uiState.value.conversationId)
+        assertTrue(viewModel.uiState.value.messages.isEmpty())
+
+        viewModel.onDraftChange("second")
+        viewModel.onSend()
+        advanceUntilIdle()
+
+        val secondId = viewModel.uiState.value.conversationId!!
+        assertTrue(firstId != secondId)
+        assertEquals(listOf("first", "Hello world"), repository.loadMessages(firstId).map { it.content })
+        assertEquals(listOf("second", "Hello world"), repository.loadMessages(secondId).map { it.content })
+    }
+
+    @Test
+    fun openConversation_switchesActiveConversation() = runTest {
+        val repository = FakeConversationRepository()
+        val first = configuredViewModel(conversationRepository = repository)
+        first.onDraftChange("alpha")
+        first.onSend()
+        advanceUntilIdle()
+        val firstId = first.uiState.value.conversationId!!
+        first.onNewConversation()
+        first.onDraftChange("beta")
+        first.onSend()
+        advanceUntilIdle()
+        val secondId = first.uiState.value.conversationId!!
+        assertEquals(secondId, first.uiState.value.conversationId)
+
+        first.onOpenConversation(firstId)
+        advanceUntilIdle()
+
+        assertEquals(firstId, first.uiState.value.conversationId)
+        assertEquals(listOf("alpha", "Hello world"), first.uiState.value.messages.map { it.content })
+    }
+
+    @Test
+    fun historySearchAndManagementActions_updateRepository() = runTest {
+        val repository = FakeConversationRepository()
+        val viewModel = configuredViewModel(conversationRepository = repository)
+        viewModel.onDraftChange("findable needle text")
+        viewModel.onSend()
+        advanceUntilIdle()
+        val conversationId = viewModel.uiState.value.conversationId!!
+
+        viewModel.onHistorySearchChange("needle")
+        advanceUntilIdle()
+        assertEquals(
+            listOf(conversationId),
+            viewModel.uiState.value.historySearchResults.map { it.conversation.id },
+        )
+
+        viewModel.onRenameConversation(conversationId, "Renamed topic")
+        advanceUntilIdle()
+        assertEquals("Renamed topic", repository.getConversation(conversationId)?.title)
+
+        viewModel.onSetArchived(conversationId, true)
+        advanceUntilIdle()
+        assertEquals(true, repository.getConversation(conversationId)?.isArchived)
+
+        viewModel.onRequestDeleteConversation(conversationId)
+        assertEquals(conversationId, viewModel.uiState.value.pendingDeleteConversationId)
+        viewModel.onConfirmDeleteConversation()
+        advanceUntilIdle()
+        assertNull(repository.getConversation(conversationId))
+        assertNull(viewModel.uiState.value.conversationId)
         assertTrue(viewModel.uiState.value.messages.isEmpty())
     }
 }
