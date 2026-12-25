@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -38,6 +39,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.text.DateFormat
 import java.util.Date
@@ -109,8 +111,8 @@ private fun CoreScreenContent(
         modifier = modifier
             .fillMaxSize()
             .imePadding()
-            .padding(horizontal = spacing.xl, vertical = spacing.xl),
-        verticalArrangement = Arrangement.spacedBy(spacing.lg),
+            .padding(horizontal = spacing.md, vertical = spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         ScreenHeader(
             title = stringResource(R.string.nav_core),
@@ -132,7 +134,11 @@ private fun CoreScreenContent(
                     .weight(1f)
                     .heightIn(min = OracleSizes.minTouchTarget),
             ) {
-                Text(text = stringResource(R.string.core_new_conversation))
+                Text(
+                    text = stringResource(R.string.core_new_conversation),
+                    maxLines = 1,
+                    softWrap = false,
+                )
             }
             OutlinedButton(
                 onClick = onShowHistory,
@@ -140,70 +146,84 @@ private fun CoreScreenContent(
                     .weight(1f)
                     .heightIn(min = OracleSizes.minTouchTarget),
             ) {
-                Text(text = stringResource(R.string.core_conversations))
+                Text(
+                    text = stringResource(R.string.core_conversations_short),
+                    maxLines = 1,
+                    softWrap = false,
+                )
             }
         }
+
         state.conversationTitle?.let { title ->
             Text(
                 text = title,
                 style = OracleTypography.titleMedium,
                 color = colors.textPrimary,
+                maxLines = 1,
             )
         }
 
-        when {
-            !state.hasApiKey -> ScreenCard(title = stringResource(R.string.core_empty_title)) {
-                Text(
-                    text = stringResource(R.string.core_no_key_message),
-                    style = OracleTypography.bodyMedium,
-                    color = colors.textSecondary,
-                )
-            }
-            state.selectedModelId == null -> ScreenCard(
-                title = stringResource(R.string.core_empty_title),
-            ) {
-                Text(
-                    text = stringResource(R.string.core_no_model_message),
-                    style = OracleTypography.bodyMedium,
-                    color = colors.textSecondary,
-                )
-            }
-            else -> Unit
-        }
-
-        if (state.messages.isEmpty()) {
-            ScreenCard(title = stringResource(R.string.core_empty_title)) {
-                Text(
-                    text = stringResource(R.string.core_empty_message),
-                    style = OracleTypography.bodyMedium,
-                    color = colors.textSecondary,
-                )
-            }
-        } else {
-            LazyColumn(
-                state = listState,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                verticalArrangement = Arrangement.spacedBy(spacing.sm),
-            ) {
-                itemsIndexed(state.messages, key = { _, message -> message.id.ifBlank { "${message.hashCode()}" } }) { _, message ->
-                    ChatMessageBubble(
-                        message = message,
-                        onRetry = if (message.isFailed && !state.isSending) onRetry else null,
+        // The transcript owns the flexible space. It must never compete with
+        // the composer for a fixed-height viewport.
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = if (state.messages.isEmpty()) Alignment.Center else Alignment.TopStart,
+        ) {
+            if (state.messages.isEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                ) {
+                    Text(
+                        text = stringResource(R.string.core_empty_title),
+                        style = OracleTypography.titleMedium,
+                        color = colors.textPrimary,
+                    )
+                    Text(
+                        text = stringResource(R.string.core_empty_message),
+                        style = OracleTypography.bodyMedium,
+                        color = colors.textSecondary,
                     )
                 }
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                ) {
+                    itemsIndexed(
+                        state.messages,
+                        key = { _, message -> message.id.ifBlank { "${message.hashCode()}" } },
+                    ) { _, message ->
+                        ChatMessageBubble(
+                            message = message,
+                            onRetry = if (message.isFailed && !state.isSending) onRetry else null,
+                        )
+                    }
+                }
             }
+        }
+
+        if (!state.hasApiKey || state.selectedModelId == null) {
+            Text(
+                text = stringResource(
+                    if (!state.hasApiKey) R.string.core_no_key_message
+                    else R.string.core_no_model_message,
+                ),
+                style = OracleTypography.bodySmall,
+                color = colors.textSecondary,
+            )
         }
 
         state.errorMessage?.let { error ->
             Text(
                 text = error,
-                style = OracleTypography.bodyMedium,
+                style = OracleTypography.bodySmall,
                 color = colors.error,
-                modifier = Modifier.semantics {
-                    contentDescription = error
-                },
+                modifier = Modifier.semantics { contentDescription = error },
             )
         }
 
@@ -221,17 +241,18 @@ private fun CoreScreenContent(
             }
         }
 
+        // Compact, fixed composer: one-line by default, expands only as the
+        // user writes. The obsolete in-memory-history note is intentionally gone.
         ScreenCard(title = stringResource(R.string.core_composer_title)) {
             OutlinedTextField(
                 value = state.draft,
                 onValueChange = onDraftChange,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 72.dp),
-                label = { Text(text = stringResource(R.string.core_composer_title)) },
+                    .heightIn(min = 56.dp, max = 128.dp),
                 placeholder = { Text(text = stringResource(R.string.core_composer_placeholder)) },
-                supportingText = { Text(text = stringResource(R.string.core_draft_note)) },
-                minLines = 2,
+                minLines = 1,
+                maxLines = 4,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = colors.textPrimary,
                     unfocusedTextColor = colors.textPrimary,
