@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
@@ -39,7 +38,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import java.text.DateFormat
 import java.util.Date
@@ -213,7 +211,7 @@ private fun CoreScreenContent(
                     if (!state.hasApiKey) R.string.core_no_key_message
                     else R.string.core_no_model_message,
                 ),
-                style = OracleTypography.bodySmall,
+                style = OracleTypography.bodyMedium,
                 color = colors.textSecondary,
             )
         }
@@ -221,7 +219,7 @@ private fun CoreScreenContent(
         state.errorMessage?.let { error ->
             Text(
                 text = error,
-                style = OracleTypography.bodySmall,
+                style = OracleTypography.bodyMedium,
                 color = colors.error,
                 modifier = Modifier.semantics { contentDescription = error },
             )
