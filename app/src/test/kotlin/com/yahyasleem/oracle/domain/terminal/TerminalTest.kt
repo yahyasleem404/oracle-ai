@@ -265,6 +265,73 @@ class TerminalParserTest {
         }
     }
 
+    @Test fun regionalIndicatorDoesNotGroupOrdinaryFollowingText() {
+        val regionalU = "\uD83C\uDDFA" // U+1F1FA
+        // RI is its own 2-unit cluster; following ASCII stays separate, so a
+        // limit of 2 keeps the indicator instead of dropping both together.
+        assertEquals(regionalU, truncateTextToLimit(regionalU + "abc", maxLength = 2))
+        assertEquals(regionalU + "a", truncateTextToLimit(regionalU + "abc", maxLength = 3))
+        assertEquals(regionalU + "abc", truncateTextToLimit(regionalU + "abc", maxLength = 5))
+        // Ordinary supplementary text after a lone RI is likewise separate.
+        assertEquals(regionalU, truncateTextToLimit(regionalU + "😀", maxLength = 3))
+        assertEquals(regionalU + "😀", truncateTextToLimit(regionalU + "😀", maxLength = 4))
+    }
+
+    @Test fun flagPairIsKeptWholeAndFollowedByOrdinaryText() {
+        val flag = "\uD83C\uDDFA\uD83C\uDDF8" // U+1F1FA U+1F1F8
+        assertEquals(flag, truncateTextToLimit(flag + "abc", maxLength = 4))
+        assertEquals(flag + "a", truncateTextToLimit(flag + "abc", maxLength = 5))
+        assertEquals(flag + "abc", truncateTextToLimit(flag + "abc", maxLength = 7))
+        // Limits inside the pair drop the whole flag rather than splitting it.
+        assertEquals("", truncateTextToLimit(flag + "abc", maxLength = 3))
+        assertEquals("", truncateTextToLimit(flag + "abc", maxLength = 2))
+        assertEquals("", truncateTextToLimit(flag + "abc", maxLength = 1))
+    }
+
+    @Test fun flagPairAtTruncationBoundaryIsNeverSplit() {
+        val flag = "\uD83C\uDDFA\uD83C\uDDF8"
+        val text = "xxx" + flag + "tail"
+        assertEquals("xxx" + flag, truncateTextToLimit(text, maxLength = 7))
+        assertEquals("xxx", truncateTextToLimit(text, maxLength = 6))
+        assertEquals("xxx", truncateTextToLimit(text, maxLength = 5))
+        assertEquals("xxx" + flag + "t", truncateTextToLimit(text, maxLength = 8))
+        assertEquals("ab", truncateTextToLimit("ab" + flag, maxLength = 5))
+        assertEquals("ab" + flag, truncateTextToLimit("ab" + flag, maxLength = 6))
+    }
+
+    @Test fun threeRegionalIndicatorsPairThenLeaveOneUnpaired() {
+        val first = "\uD83C\uDDFA"
+        val second = "\uD83C\uDDF8"
+        val third = "\uD83C\uDDE6" // U+1F1E6
+        val text = first + second + third + "x"
+        // Pair (4 units), then the remaining indicator as its own cluster.
+        assertEquals(first + second, truncateTextToLimit(text, maxLength = 4))
+        assertEquals(first + second, truncateTextToLimit(text, maxLength = 5))
+        assertEquals(first + second + third, truncateTextToLimit(text, maxLength = 6))
+        assertEquals(first + second + third + "x", truncateTextToLimit(text, maxLength = 7))
+        val atSix = truncateTextToLimit(text, maxLength = 6)
+        assertEquals(3, atSix.codePointCount(0, atSix.length))
+    }
+
+    @Test fun regionalIndicatorTruncationStaysWithinLimitAndWellFormed() {
+        val regionalU = "\uD83C\uDDFA"
+        val flag = regionalU + "\uD83C\uDDF8"
+        val inputs = listOf(
+            regionalU + "abc",
+            flag + "abc",
+            "xxx" + flag + "tail",
+            flag + regionalU + "x",
+            regionalU + "😀tail",
+        )
+        for (input in inputs) {
+            for (limit in intArrayOf(1, 2, 3, 4, 5, 6, 7, 8)) {
+                val result = truncateTextToLimit(input, maxLength = limit)
+                assertTrue("length ${result.length} exceeds limit $limit", result.length <= limit)
+                assertWellFormedUtf16(result)
+            }
+        }
+    }
+
     @Test fun emptySubmissionAddsNothingToTranscript() {
         val engine = TerminalEngine(registry)
         val state = TerminalUiState(input = "   ", transcript = emptyList())

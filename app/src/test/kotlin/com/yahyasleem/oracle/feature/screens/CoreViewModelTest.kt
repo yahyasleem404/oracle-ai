@@ -245,6 +245,29 @@ class CoreViewModelTest {
     }
 
     @Test
+    fun truncateCoreDraft_doesNotGroupHangulJamoWithOrdinaryText() {
+        // GB6-GB8: a vowel jamo after ordinary Latin starts its own cluster,
+        // and a trailing jamo after an initial jamo is not grouped with it.
+        assertEquals("a", truncateCoreDraft("a\u1161b", maxLength = 1))
+        assertEquals("a\u1161", truncateCoreDraft("a\u1161b", maxLength = 2))
+        assertEquals("\u1100", truncateCoreDraft("\u1100\u11A8x", maxLength = 1))
+        // A valid L+V+T syllable is still kept whole and never split.
+        assertEquals("", truncateCoreDraft("\u1100\u1161\u11A8", maxLength = 2))
+        assertEquals("\u1100\u1161\u11A8", truncateCoreDraft("\u1100\u1161\u11A8", maxLength = 3))
+    }
+
+    @Test
+    fun truncateCoreDraft_viramaLinkageRequiresIndicContext() {
+        // Virama after ordinary Latin, or before ordinary Latin, must not
+        // pull the neighbouring ordinary text into the cluster.
+        assertEquals("a\u094D", truncateCoreDraft("a\u094Db", maxLength = 2))
+        assertEquals("\u0915\u094D", truncateCoreDraft("\u0915\u094Da", maxLength = 2))
+        // A genuine Indic consonant + virama + consonant conjunct stays whole.
+        assertEquals("\u0915\u094D\u0937", truncateCoreDraft("\u0915\u094D\u0937y", maxLength = 3))
+        assertEquals("", truncateCoreDraft("\u0915\u094D\u0937y", maxLength = 2))
+    }
+
+    @Test
     fun draft_isRestoredFromSavedStateHandle() {
         val savedStateHandle = SavedStateHandle()
         val original = CoreViewModel(savedStateHandle)

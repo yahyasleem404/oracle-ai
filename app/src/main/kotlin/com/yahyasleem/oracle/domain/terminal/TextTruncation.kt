@@ -16,8 +16,8 @@ package com.yahyasleem.oracle.domain.terminal
  * runtime and the shipped app; and a JDK probe showed it happily keeps a
  * lone surrogate at the truncation boundary. The hand-rolled version is
  * identical on every runtime, needs no heavyweight dependency, and
- * conservatively over-groups (any ZWJ joins the following code point, any
- * virama joins the following code point). The cost is only that a whole
+ * conservatively over-groups (any ZWJ joins the following code point; a
+ * virama joins a following same-block letter). The cost is only that a whole
  * cluster may be dropped at the boundary more often than strictly
  * necessary; it can never split a cluster it recognises, exceed the limit,
  * or emit malformed UTF-16. It is not a complete UAX #29 implementation
@@ -48,7 +48,9 @@ internal fun truncateTextToLimit(text: String, maxLength: Int): String {
             index++
         } else {
             if (isRegionalIndicator(first)) {
-                index = consumeCodePointIfPresent(text, index, cluster)
+                // Only a second regional indicator pairs with the first;
+                // ordinary following text must not be grouped with it.
+                index = consumeRegionalIndicatorIfPresent(text, index, cluster)
             } else if (first == ZWJ || isPrepend(first)) {
                 index = consumeCodePointIfPresent(text, index, cluster)
             }
@@ -60,13 +62,15 @@ internal fun truncateTextToLimit(text: String, maxLength: Int): String {
                 }
                 val next = text.codePointAt(index)
                 when {
-                    isGraphemeExtender(next) -> {
+                    isGraphemeExtender(next) ||
+                        isHangulContinuation(cluster.codePointBefore(cluster.length), next) -> {
                         cluster.appendCodePoint(next)
                         index += Character.charCount(next)
                         if (isViramaLinker(next)) {
-                            // GB9c-style linker: keep the following consonant
-                            // in the same cluster.
-                            index = consumeCodePointIfPresent(text, index, cluster)
+                            // GB9c-style linker: keep a following Indic
+                            // consonant in the same cluster, but only in a
+                            // plausible Indic context (see helper).
+                            index = consumeLinkedConsonantIfIndic(text, index, cluster, next)
                         }
                     }
                     next == ZWJ -> {
@@ -156,10 +160,83 @@ private fun isGraphemeExtender(codePoint: Int): Boolean {
         codePoint in 0xE0100..0xE01EF || // supplementary variation selectors
         codePoint in 0x1F3FB..0x1F3FF || // emoji skin-tone modifiers
         codePoint in 0xE0020..0xE007F || // tag characters (subdivision flags)
-        codePoint == 0xFF9E || codePoint == 0xFF9F || // halfwidth voiced marks
-        codePoint in 0x1160..0x11FF || // Hangul jungseong/jongseong jamo
-        codePoint in 0xD7B0..0xD7C6 ||
-        codePoint in 0xD7FB..0xD7FF
+        codePoint == 0xFF9E || codePoint == 0xFF9F // halfwidth voiced marks
+}
+
+/** Consumes the next code point only if it is a regional indicator. */
+private fun consumeRegionalIndicatorIfPresent(
+    text: String,
+    index: Int,
+    cluster: StringBuilder,
+): Int {
+    var remaining = index
+    while (remaining < text.length && isUnpairedSurrogateAt(text, remaining)) {
+        remaining++
+    }
+    if (remaining >= text.length) return index
+    val codePoint = text.codePointAt(remaining)
+    if (!isRegionalIndicator(codePoint)) return index
+    cluster.appendCodePoint(codePoint)
+    return remaining + Character.charCount(codePoint)
+}
+
+/**
+ * Consumes the following code point after a virama linker only when it is a
+ * plausible Indic consonant in the same script block as the linker and the
+ * cluster's base letter. This keeps ordinary text (e.g. Latin letters after
+ * a stray virama) out of the cluster. It approximates GB9c's
+ * Indic-consonant classification with a same-block letter check; exotic
+ * scripts whose consonants sit outside the linker's block are not covered.
+ */
+private fun consumeLinkedConsonantIfIndic(
+    text: String,
+    index: Int,
+    cluster: StringBuilder,
+    virama: Int,
+): Int {
+    val base = cluster.codePointAt(0)
+    if (!Character.isLetter(base) || (base shr 8) != (virama shr 8)) return index
+    var remaining = index
+    while (remaining < text.length && isUnpairedSurrogateAt(text, remaining)) {
+        remaining++
+    }
+    if (remaining >= text.length) return index
+    val codePoint = text.codePointAt(remaining)
+    if (!Character.isLetter(codePoint) || (codePoint shr 8) != (virama shr 8)) return index
+    cluster.appendCodePoint(codePoint)
+    return remaining + Character.charCount(codePoint)
+}
+
+private const val HANGUL_OTHER = 0
+private const val HANGUL_L = 1
+private const val HANGUL_V = 2
+private const val HANGUL_LV = 3
+private const val HANGUL_LVT = 4
+private const val HANGUL_T = 5
+
+private fun hangulClass(codePoint: Int): Int = when (codePoint) {
+    in 0x1100..0x115F, in 0xA960..0xA97C -> HANGUL_L
+    in 0x1160..0x11A7, in 0xD7B0..0xD7C6 -> HANGUL_V
+    in 0x11A8..0x11FF, in 0xD7FB..0xD7FF -> HANGUL_T
+    in 0xAC00..0xD7A3 -> if ((codePoint - 0xAC00) % 28 == 0) HANGUL_LV else HANGUL_LVT
+    else -> HANGUL_OTHER
+}
+
+/**
+ * UAX #29 Hangul syllable rules GB6–GB8 for the previous code point in the
+ * cluster: L × (L|V|LV|LVT), (LV|V) × (V|T), (LVT|T) × T. Jamo must not be
+ * grouped with ordinary preceding text.
+ */
+private fun isHangulContinuation(previous: Int, next: Int): Boolean {
+    val previousClass = hangulClass(previous)
+    val nextClass = hangulClass(next)
+    return (previousClass == HANGUL_L &&
+        (nextClass == HANGUL_L || nextClass == HANGUL_V ||
+            nextClass == HANGUL_LV || nextClass == HANGUL_LVT)) ||
+        ((previousClass == HANGUL_LV || previousClass == HANGUL_V) &&
+            (nextClass == HANGUL_V || nextClass == HANGUL_T)) ||
+        ((previousClass == HANGUL_LVT || previousClass == HANGUL_T) &&
+            nextClass == HANGUL_T)
 }
 
 private fun isPrepend(codePoint: Int): Boolean =
