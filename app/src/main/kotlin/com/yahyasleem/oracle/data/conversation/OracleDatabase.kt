@@ -50,6 +50,23 @@ data class MessageEntity(
     val status: String,
 )
 
+/** Room entity for persistent memories. */
+@Entity(
+    tableName = "memories",
+    indices = [Index("category"), Index("updatedAtMillis")],
+)
+data class MemoryEntity(
+    @PrimaryKey val id: String,
+    val content: String,
+    val category: String,
+    val createdAtMillis: Long,
+    val updatedAtMillis: Long,
+    val origin: String,
+    val approvalState: String,
+    val sourceConversationId: String?,
+    val sourceMessageId: String?,
+)
+
 @Dao
 interface ConversationDao {
     @Query(
@@ -201,19 +218,55 @@ interface ConversationDao {
 }
 
 /**
- * Durable conversation store. Version 1 was the initial development schema;
- * version 2 adds the composite message-ordering index. Installs created
- * fresh start directly at the latest version; the 1→2 migration is defined
- * and tested so future schema bumps follow the same explicit path. No
- * destructive fallback is configured anywhere.
+ * Room DAO for memory operations.
+ */
+@Dao
+interface MemoryDao {
+    /** Observes all memories, ordered most-recently-updated first. */
+    @Query(
+        "SELECT * FROM memories ORDER BY updatedAtMillis DESC, createdAtMillis DESC, id ASC"
+    )
+    fun observeMemories(): Flow<List<MemoryEntity>>
+
+    @Query("SELECT * FROM memories WHERE id = :id")
+    suspend fun getMemory(id: String): MemoryEntity?
+
+    @Query("SELECT * FROM memories WHERE category = :category ORDER BY updatedAtMillis DESC, createdAtMillis DESC, id ASC")
+    fun observeMemoriesByCategory(category: String): Flow<List<MemoryEntity>>
+
+    @Query(
+        "SELECT * FROM memories WHERE content LIKE '%' || :pattern || '%' ESCAPE '\\' ORDER BY updatedAtMillis DESC, createdAtMillis DESC, id ASC"
+    )
+    fun searchMemories(pattern: String): List<MemoryEntity>
+
+    @Insert
+    suspend fun insertMemory(memory: MemoryEntity)
+
+    @Query("UPDATE memories SET content = :content, updatedAtMillis = :now WHERE id = :id")
+    suspend fun updateMemory(id: String, content: String, now: Long)
+
+    @Query("UPDATE memories SET approvalState = :state WHERE id = :id")
+    suspend fun updateApprovalState(id: String, state: String)
+
+    @Query("DELETE FROM memories WHERE id = :id")
+    suspend fun deleteMemory(id: String)
+}
+
+/**
+ * Extended database with memories (version 3).
+ * Version 2 → 3 adds the memories table with provenance and approval tracking.
+ * Installs created fresh start directly at the latest version; the 1→2 migration
+ * is defined and tested so future schema bumps follow the same explicit path.
+ * No destructive fallback is configured anywhere.
  */
 @Database(
-    entities = [ConversationEntity::class, MessageEntity::class],
-    version = 2,
+    entities = [ConversationEntity::class, MessageEntity::class, MemoryEntity::class],
+    version = 3,
     exportSchema = true,
 )
 abstract class OracleDatabase : RoomDatabase() {
     abstract fun conversationDao(): ConversationDao
+    abstract fun memoryDao(): MemoryDao
 
     companion object {
         const val DATABASE_NAME = "oracle-conversations.db"
@@ -225,6 +278,24 @@ val MIGRATION_1_2: Migration = object : Migration(1, 2) {
         db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_messages_conversationId_createdAtMillis_id` " +
                 "ON `messages` (`conversationId`, `createdAtMillis`, `id`)",
+        )
+    }
+}
+
+val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `memories` (`id` TEXT NOT NULL, " +
+                "`content` TEXT NOT NULL, `category` TEXT NOT NULL, `createdAtMillis` INTEGER NOT NULL, " +
+                "`updatedAtMillis` INTEGER NOT NULL, `origin` TEXT NOT NULL, `approvalState` TEXT NOT NULL, " +
+                "`sourceConversationId` TEXT, `sourceMessageId` TEXT, PRIMARY KEY(`id`))"
+        )
+        // Add indices expected by the MemoryEntity
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_memories_category` ON `memories` (`category`)",
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS `index_memories_updatedAtMillis` ON `memories` (`updatedAtMillis`)",
         )
     }
 }
