@@ -288,7 +288,7 @@ class ConversationRepositoryTest {
         }
 
         val migrated = Room.databaseBuilder(context, OracleDatabase::class.java, dbName)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
         try {
@@ -304,6 +304,14 @@ class ConversationRepositoryTest {
             ).use { cursor ->
                 assertTrue(cursor.moveToFirst())
             }
+            // Verify v3 memories table exists (from MIGRATION_2_3).
+            migrated.openHelper.readableDatabase.query(
+                "SELECT name FROM sqlite_master WHERE type = 'table' " +
+                    "AND name = 'memories'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+            }
+
         } finally {
             migrated.close()
             context.deleteDatabase(dbName)
