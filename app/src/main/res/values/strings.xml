@@ -30,6 +30,7 @@
     <string name="core_cancel">Cancel</string>
     <string name="core_generating">Generating…</string>
     <string name="core_conversations">Conversations</string>
+    <string name="core_conversations_short">History</string>
     <string name="core_new_conversation">New chat</string>
     <string name="core_history_search_label">Search conversations</string>
     <string name="core_history_search_placeholder">Search titles and messages…</string>
