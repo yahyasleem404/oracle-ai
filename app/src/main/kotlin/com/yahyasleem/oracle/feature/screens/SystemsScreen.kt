@@ -1,37 +1,97 @@
 package com.yahyasleem.oracle.feature.screens
 
 import android.os.Build
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yahyasleem.oracle.R
+import com.yahyasleem.oracle.domain.ai.AiModel
 import com.yahyasleem.oracle.ui.designsystem.OracleDisclosure
+import com.yahyasleem.oracle.ui.designsystem.OracleShapes
+import com.yahyasleem.oracle.ui.designsystem.OracleSizes
 import com.yahyasleem.oracle.ui.designsystem.OracleTheme
 import com.yahyasleem.oracle.ui.designsystem.OracleTypography
 
 internal fun toggleSystemsDisclosure(expanded: Boolean): Boolean = !expanded
 
+private const val MAX_VISIBLE_MODELS = 50
+
 @Composable
-fun SystemsScreen(modifier: Modifier = Modifier) {
+fun SystemsScreen(
+    viewModel: SystemsViewModel,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val appVersion = remember(context.packageName) {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown"
     }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    SystemsScreenContent(
+        state = state,
+        appVersion = appVersion,
+        packageName = context.packageName,
+        onApiKeyInputChange = viewModel::onApiKeyInputChange,
+        onSaveKey = viewModel::onSaveKey,
+        onValidateKey = viewModel::onValidateKey,
+        onDeleteKey = viewModel::onDeleteKey,
+        onRefreshModels = viewModel::onRefreshModels,
+        onModelSearchChange = viewModel::onModelSearchChange,
+        onSelectModel = viewModel::onSelectModel,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun SystemsScreenContent(
+    state: SystemsUiState,
+    appVersion: String,
+    packageName: String,
+    onApiKeyInputChange: (String) -> Unit,
+    onSaveKey: () -> Unit,
+    onValidateKey: () -> Unit,
+    onDeleteKey: () -> Unit,
+    onRefreshModels: () -> Unit,
+    onModelSearchChange: (String) -> Unit,
+    onSelectModel: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val spacing = OracleTheme.spacing
+    val colors = OracleTheme.colors
     var deviceExpanded by rememberSaveable { mutableStateOf(false) }
     var intelligenceExpanded by rememberSaveable { mutableStateOf(false) }
     var integrationsExpanded by rememberSaveable { mutableStateOf(false) }
@@ -48,7 +108,18 @@ fun SystemsScreen(modifier: Modifier = Modifier) {
         ScreenHeader(title = stringResource(R.string.nav_systems), status = stringResource(R.string.systems_status))
 
         ScreenCard(title = stringResource(R.string.systems_overview_title)) {
-            RegisterLine("Provider", "Not connected")
+            RegisterLine(
+                "Provider",
+                if (state.hasStoredKey) {
+                    stringResource(R.string.ai_provider_openrouter)
+                } else {
+                    stringResource(R.string.ai_not_configured)
+                },
+            )
+            RegisterLine(
+                "Model",
+                state.selectedModelId ?: stringResource(R.string.ai_not_configured),
+            )
             RegisterLine("Appearance", "D-016 green on black")
         }
 
@@ -59,7 +130,7 @@ fun SystemsScreen(modifier: Modifier = Modifier) {
         ) {
             RegisterLine("App", "ORACLE")
             RegisterLine("Version", appVersion)
-            RegisterLine("Package", context.packageName)
+            RegisterLine("Package", packageName)
             RegisterLine("Android", "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             RegisterLine("Device", "${Build.MANUFACTURER} ${Build.MODEL}".trim())
         }
@@ -69,10 +140,206 @@ fun SystemsScreen(modifier: Modifier = Modifier) {
             expanded = intelligenceExpanded,
             onToggle = { intelligenceExpanded = toggleSystemsDisclosure(intelligenceExpanded) },
         ) {
-            RegisterLine("Provider", "Not connected")
-            RegisterLine("Model", "Not configured")
+            RegisterLine(
+                "Provider",
+                if (state.hasStoredKey) {
+                    stringResource(R.string.ai_provider_openrouter)
+                } else {
+                    stringResource(R.string.ai_not_configured)
+                },
+            )
+            RegisterLine(
+                "Model",
+                state.selectedModelId ?: stringResource(R.string.ai_not_configured),
+            )
+            RegisterLine("API key", if (state.hasStoredKey) stringResource(R.string.ai_key_saved) else stringResource(R.string.ai_key_not_saved))
             RegisterLine("Memory", "Unavailable in this phase")
             RegisterLine("Skills", "Unavailable in this phase")
+
+            Text(
+                text = stringResource(R.string.ai_key_title),
+                style = OracleTypography.titleMedium,
+                color = colors.textPrimary,
+            )
+            OutlinedTextField(
+                value = state.apiKeyInput,
+                onValueChange = onApiKeyInputChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(text = stringResource(R.string.ai_key_title)) },
+                placeholder = { Text(text = stringResource(R.string.ai_key_placeholder)) },
+                supportingText = { Text(text = stringResource(R.string.ai_key_note)) },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = colors.textPrimary,
+                    unfocusedTextColor = colors.textPrimary,
+                    focusedBorderColor = colors.focus,
+                    unfocusedBorderColor = colors.border,
+                    focusedPlaceholderColor = colors.textDisabled,
+                    unfocusedPlaceholderColor = colors.textDisabled,
+                    cursorColor = colors.accent,
+                ),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            ) {
+                Button(
+                    onClick = onSaveKey,
+                    enabled = state.apiKeyInput.isNotBlank(),
+                    modifier = Modifier.heightIn(min = OracleSizes.minTouchTarget),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.accent,
+                        contentColor = colors.onAccent,
+                        disabledContainerColor = colors.surfaceVariant,
+                        disabledContentColor = colors.textDisabled,
+                    ),
+                ) {
+                    Text(text = stringResource(R.string.ai_save_key))
+                }
+                OutlinedButton(
+                    onClick = onValidateKey,
+                    enabled = !state.isValidatingKey &&
+                        (state.apiKeyInput.isNotBlank() || state.hasStoredKey),
+                    modifier = Modifier.heightIn(min = OracleSizes.minTouchTarget),
+                ) {
+                    Text(text = stringResource(R.string.ai_validate_key))
+                }
+                OutlinedButton(
+                    onClick = onDeleteKey,
+                    enabled = state.hasStoredKey,
+                    modifier = Modifier.heightIn(min = OracleSizes.minTouchTarget),
+                ) {
+                    Text(text = stringResource(R.string.ai_delete_key))
+                }
+            }
+            if (state.isValidatingKey) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                ) {
+                    CircularProgressIndicator(color = colors.accent)
+                    Text(
+                        text = stringResource(R.string.ai_validating),
+                        style = OracleTypography.bodyMedium,
+                        color = colors.textSecondary,
+                    )
+                }
+            }
+            state.keyStatusMessage?.let { message ->
+                Text(
+                    text = message,
+                    style = OracleTypography.bodyMedium,
+                    color = colors.accent,
+                )
+            }
+            state.keyErrorMessage?.let { message ->
+                Text(
+                    text = message,
+                    style = OracleTypography.bodyMedium,
+                    color = colors.error,
+                )
+            }
+            state.validationInfo?.let { info ->
+                info.label?.let { RegisterLine(stringResource(R.string.ai_validation_label), it) }
+                info.usageUsd?.let {
+                    RegisterLine(
+                        stringResource(R.string.ai_validation_usage),
+                        formatUsd(it),
+                    )
+                }
+                info.limitRemainingUsd?.let {
+                    RegisterLine(
+                        stringResource(R.string.ai_validation_limit_remaining),
+                        formatUsd(it),
+                    )
+                }
+                info.isFreeTier?.let {
+                    RegisterLine(
+                        "Account",
+                        stringResource(
+                            if (it) R.string.ai_free_tier_yes else R.string.ai_free_tier_no,
+                        ),
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.ai_models_title),
+                style = OracleTypography.titleMedium,
+                color = colors.textPrimary,
+            )
+            OutlinedTextField(
+                value = state.modelSearchQuery,
+                onValueChange = onModelSearchChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(text = stringResource(R.string.ai_model_search_label)) },
+                placeholder = { Text(text = stringResource(R.string.ai_model_search_placeholder)) },
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = colors.textPrimary,
+                    unfocusedTextColor = colors.textPrimary,
+                    focusedBorderColor = colors.focus,
+                    unfocusedBorderColor = colors.border,
+                    focusedPlaceholderColor = colors.textDisabled,
+                    unfocusedPlaceholderColor = colors.textDisabled,
+                    cursorColor = colors.accent,
+                ),
+            )
+            when {
+                state.isLoadingModels -> Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                ) {
+                    CircularProgressIndicator(color = colors.accent)
+                    Text(
+                        text = stringResource(R.string.ai_models_loading),
+                        style = OracleTypography.bodyMedium,
+                        color = colors.textSecondary,
+                    )
+                }
+                state.modelsErrorMessage != null -> Column(
+                    verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                ) {
+                    Text(
+                        text = state.modelsErrorMessage,
+                        style = OracleTypography.bodyMedium,
+                        color = colors.error,
+                    )
+                    OutlinedButton(
+                        onClick = onRefreshModels,
+                        modifier = Modifier.heightIn(min = OracleSizes.minTouchTarget),
+                    ) {
+                        Text(text = stringResource(R.string.ai_models_retry))
+                    }
+                }
+                state.models.isEmpty() -> Text(
+                    text = stringResource(R.string.ai_models_no_match),
+                    style = OracleTypography.bodyMedium,
+                    color = colors.textSecondary,
+                )
+                else -> Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                    state.models.take(MAX_VISIBLE_MODELS).forEach { model ->
+                        ModelRow(
+                            model = model,
+                            isSelected = model.id == state.selectedModelId,
+                            onSelect = { onSelectModel(model.id) },
+                        )
+                    }
+                    if (state.models.size > MAX_VISIBLE_MODELS) {
+                        Text(
+                            text = stringResource(
+                                R.string.ai_models_showing,
+                                state.models.size,
+                                state.totalModelCount,
+                            ),
+                            style = OracleTypography.bodyMedium,
+                            color = colors.textSecondary,
+                        )
+                    }
+                }
+            }
         }
 
         OracleDisclosure(
@@ -108,6 +375,61 @@ fun SystemsScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
+private fun ModelRow(model: AiModel, isSelected: Boolean, onSelect: () -> Unit) {
+    val colors = OracleTheme.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelect),
+        shape = OracleShapes.small,
+        color = colors.surfaceVariant,
+        contentColor = colors.textPrimary,
+        border = BorderStroke(
+            OracleSizes.hairline,
+            if (isSelected) colors.accentMuted else colors.border,
+        ),
+        shadowElevation = 0.dp,
+        tonalElevation = 0.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = OracleTheme.spacing.md),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(OracleTheme.spacing.sm),
+        ) {
+            RadioButton(
+                selected = isSelected,
+                onClick = onSelect,
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = colors.accent,
+                    unselectedColor = colors.textSecondary,
+                ),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(OracleTheme.spacing.xs),
+            ) {
+                Text(text = model.displayName, style = OracleTypography.bodyMedium, color = colors.textPrimary)
+                Text(text = model.id, style = OracleTypography.labelMedium, color = colors.textSecondary)
+                model.contextLength?.let { contextLength ->
+                    Text(
+                        text = stringResource(R.string.ai_model_context, formatCount(contextLength)),
+                        style = OracleTypography.labelMedium,
+                        color = colors.textSecondary,
+                    )
+                }
+                if (isSelected) {
+                    Text(
+                        text = stringResource(R.string.ai_model_selected),
+                        style = OracleTypography.labelMedium,
+                        color = colors.accent,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun RegisterLine(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(OracleTheme.spacing.xs)) {
         Text(text = label, style = OracleTypography.labelMedium, color = OracleTheme.colors.textSecondary)
@@ -115,8 +437,27 @@ private fun RegisterLine(label: String, value: String) {
     }
 }
 
+private fun formatCount(value: Long): String =
+    java.text.NumberFormat.getInstance(java.util.Locale.US).format(value)
+
+private fun formatUsd(value: Double): String =
+    String.format(java.util.Locale.US, "$%.2f", value)
+
 @Preview(showBackground = true, backgroundColor = 0xFF070A08)
 @Composable
 private fun SystemsScreenPreview() {
-    OracleTheme { SystemsScreen() }
+    OracleTheme {
+        SystemsScreenContent(
+            state = SystemsUiState(),
+            appVersion = "0.1.0",
+            packageName = "com.yahyasleem.oracle",
+            onApiKeyInputChange = {},
+            onSaveKey = {},
+            onValidateKey = {},
+            onDeleteKey = {},
+            onRefreshModels = {},
+            onModelSearchChange = {},
+            onSelectModel = {},
+        )
+    }
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API 31+ backup/device-transfer rules: exclude the encrypted API-key
+     preferences file from both cloud backup and device transfer. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="oracle_ai_secure_prefs.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="oracle_ai_secure_prefs.xml" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,244 @@
+package com.yahyasleem.oracle.feature.screens
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.yahyasleem.oracle.domain.ai.AiModel
+import com.yahyasleem.oracle.domain.ai.AiProvider
+import com.yahyasleem.oracle.domain.ai.AiProviderException
+import com.yahyasleem.oracle.domain.ai.ApiKeyInfo
+import com.yahyasleem.oracle.domain.ai.ApiKeyStore
+import com.yahyasleem.oracle.domain.ai.SelectedModelStore
+import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class SystemsUiState(
+    val hasStoredKey: Boolean = false,
+    /** Typed but not yet saved key material. Never persisted in UI state beyond input. */
+    val apiKeyInput: String = "",
+    val isValidatingKey: Boolean = false,
+    val keyStatusMessage: String? = null,
+    val keyErrorMessage: String? = null,
+    val validationInfo: ApiKeyInfo? = null,
+    val models: List<AiModel> = emptyList(),
+    val totalModelCount: Int = 0,
+    val isLoadingModels: Boolean = false,
+    val modelsErrorMessage: String? = null,
+    val modelSearchQuery: String = "",
+    val selectedModelId: String? = null,
+)
+
+class SystemsViewModel(
+    private val provider: AiProvider,
+    private val apiKeyStore: ApiKeyStore,
+    private val selectedModelStore: SelectedModelStore,
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(
+        SystemsUiState(
+            hasStoredKey = apiKeyStore.hasApiKey(),
+            selectedModelId = selectedModelStore.selectedModelId(),
+        ),
+    )
+    val uiState: StateFlow<SystemsUiState> = _uiState.asStateFlow()
+
+    private var allModels: List<AiModel> = emptyList()
+    private var modelsJob: Job? = null
+    private var validateJob: Job? = null
+
+    init {
+        loadModels()
+    }
+
+    fun onApiKeyInputChange(value: String) {
+        _uiState.update {
+            it.copy(apiKeyInput = value.take(MAX_KEY_INPUT_LENGTH), keyErrorMessage = null)
+        }
+    }
+
+    /** Encrypts and stores the entered key without contacting the provider. */
+    fun onSaveKey() {
+        val key = _uiState.value.apiKeyInput.trim()
+        if (key.isEmpty()) {
+            _uiState.update {
+                it.copy(
+                    keyErrorMessage = "Enter an OpenRouter API key first.",
+                    keyStatusMessage = null,
+                )
+            }
+            return
+        }
+        apiKeyStore.saveApiKey(key)
+        _uiState.update {
+            it.copy(
+                hasStoredKey = true,
+                apiKeyInput = "",
+                keyErrorMessage = null,
+                keyStatusMessage = "Key saved encrypted on this device. " +
+                    "Use Validate to confirm it with OpenRouter.",
+            )
+        }
+    }
+
+    /**
+     * Validates the entered key (or the stored key when the field is blank)
+     * against the provider. A successfully validated entered key is saved
+     * encrypted; a failed validation never overwrites stored credentials.
+     */
+    fun onValidateKey() {
+        if (_uiState.value.isValidatingKey) return
+        val enteredKey = _uiState.value.apiKeyInput.trim()
+        val effectiveKey = enteredKey.ifEmpty { apiKeyStore.loadApiKey().orEmpty() }
+        if (effectiveKey.isEmpty()) {
+            _uiState.update {
+                it.copy(
+                    keyErrorMessage = "Enter or save an OpenRouter API key to validate.",
+                    keyStatusMessage = null,
+                )
+            }
+            return
+        }
+        validateJob = viewModelScope.launch {
+            _uiState.update { it.copy(isValidatingKey = true, keyErrorMessage = null) }
+            try {
+                val info = provider.validateApiKey(effectiveKey)
+                if (enteredKey.isNotEmpty()) {
+                    apiKeyStore.saveApiKey(enteredKey)
+                }
+                _uiState.update { current ->
+                    current.copy(
+                        isValidatingKey = false,
+                        hasStoredKey = apiKeyStore.hasApiKey(),
+                        apiKeyInput = if (enteredKey.isNotEmpty()) "" else current.apiKeyInput,
+                        validationInfo = info,
+                        keyErrorMessage = null,
+                        keyStatusMessage = validationSummary(info),
+                    )
+                }
+            } catch (e: CancellationException) {
+                _uiState.update { it.copy(isValidatingKey = false) }
+                throw e
+            } catch (e: AiProviderException) {
+                _uiState.update {
+                    it.copy(
+                        isValidatingKey = false,
+                        keyStatusMessage = null,
+                        keyErrorMessage = friendlyAiErrorMessage(e),
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isValidatingKey = false,
+                        keyStatusMessage = null,
+                        keyErrorMessage = "Validation failed. Try again.",
+                    )
+                }
+            }
+        }
+    }
+
+    fun onDeleteKey() {
+        apiKeyStore.clearApiKey()
+        _uiState.update {
+            it.copy(
+                hasStoredKey = false,
+                apiKeyInput = "",
+                validationInfo = null,
+                keyErrorMessage = null,
+                keyStatusMessage = "Saved API key deleted from this device.",
+            )
+        }
+    }
+
+    fun onRefreshModels() {
+        loadModels()
+    }
+
+    fun onModelSearchChange(query: String) {
+        _uiState.update { current ->
+            current.copy(
+                modelSearchQuery = query,
+                models = filterModels(allModels, query),
+            )
+        }
+    }
+
+    fun onSelectModel(modelId: String) {
+        selectedModelStore.setSelectedModelId(modelId)
+        _uiState.update { it.copy(selectedModelId = modelId) }
+    }
+
+    override fun onCleared() {
+        modelsJob?.cancel()
+        validateJob?.cancel()
+        super.onCleared()
+    }
+
+    private fun loadModels() {
+        modelsJob?.cancel()
+        modelsJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(isLoadingModels = true, modelsErrorMessage = null)
+            }
+            try {
+                val models = provider.listModels(apiKeyStore.loadApiKey())
+                allModels = models
+                _uiState.update { current ->
+                    current.copy(
+                        isLoadingModels = false,
+                        modelsErrorMessage = null,
+                        models = filterModels(models, current.modelSearchQuery),
+                        totalModelCount = models.size,
+                    )
+                }
+            } catch (e: CancellationException) {
+                _uiState.update { it.copy(isLoadingModels = false) }
+                throw e
+            } catch (e: AiProviderException) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingModels = false,
+                        modelsErrorMessage = friendlyAiErrorMessage(e),
+                    )
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingModels = false,
+                        modelsErrorMessage = "Couldn't load the model catalogue. Try again.",
+                    )
+                }
+            }
+        }
+    }
+
+    private fun filterModels(models: List<AiModel>, query: String): List<AiModel> {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return models
+        return models.filter { model ->
+            model.id.contains(trimmed, ignoreCase = true) ||
+                model.displayName.contains(trimmed, ignoreCase = true)
+        }
+    }
+
+    private fun validationSummary(info: ApiKeyInfo): String {
+        val parts = mutableListOf("Validated with OpenRouter.")
+        info.label?.takeIf { it.isNotBlank() }?.let { parts += "Key label: $it." }
+        info.usageUsd?.let { parts += "Usage so far: ${formatUsd(it)}." }
+        info.limitRemainingUsd?.let { parts += "Limit remaining: ${formatUsd(it)}." }
+        info.isFreeTier?.let { parts += if (it) "Free tier account." else "Paid account." }
+        return parts.joinToString(" ")
+    }
+
+    private fun formatUsd(value: Double): String =
+        String.format(Locale.US, "$%.2f", value)
+
+    private companion object {
+        const val MAX_KEY_INPUT_LENGTH = 512
+    }
+}

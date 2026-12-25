@@ -24,6 +24,7 @@ import com.yahyasleem.oracle.feature.screens.CoreScreen
 import com.yahyasleem.oracle.feature.screens.CoreViewModel
 import com.yahyasleem.oracle.feature.screens.HomeScreen
 import com.yahyasleem.oracle.feature.screens.SystemsScreen
+import com.yahyasleem.oracle.feature.screens.SystemsViewModel
 import com.yahyasleem.oracle.feature.screens.TerminalScreen
 import com.yahyasleem.oracle.feature.screens.TerminalViewModel
 import com.yahyasleem.oracle.ui.designsystem.OracleTheme
@@ -125,7 +126,8 @@ fun OracleNavHost(
             TerminalScreen(viewModel = viewModel)
         }
         composable(route = OracleDestination.SYSTEMS.route) {
-            SystemsScreen()
+            val viewModel: SystemsViewModel = viewModel(factory = container.systemsViewModelFactory)
+            SystemsScreen(viewModel = viewModel)
         }
     }
 }

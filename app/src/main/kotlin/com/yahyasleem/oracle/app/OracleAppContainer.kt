@@ -7,10 +7,16 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.yahyasleem.oracle.AppIdentity
+import com.yahyasleem.oracle.data.ai.AndroidAiSettingsStore
+import com.yahyasleem.oracle.data.ai.OpenRouterProvider
+import com.yahyasleem.oracle.domain.ai.AiProvider
+import com.yahyasleem.oracle.domain.ai.ApiKeyStore
+import com.yahyasleem.oracle.domain.ai.SelectedModelStore
 import com.yahyasleem.oracle.domain.terminal.TerminalEngine
 import com.yahyasleem.oracle.domain.terminal.TerminalRegistry
 import com.yahyasleem.oracle.domain.terminal.TerminalRuntimeInfo
 import com.yahyasleem.oracle.feature.screens.CoreViewModel
+import com.yahyasleem.oracle.feature.screens.SystemsViewModel
 import com.yahyasleem.oracle.feature.screens.TerminalViewModel
 
 /**
@@ -22,12 +28,30 @@ import com.yahyasleem.oracle.feature.screens.TerminalViewModel
  */
 class OracleAppContainer(
     val terminalRuntimeInfo: TerminalRuntimeInfo,
+    val aiProvider: AiProvider,
+    val apiKeyStore: ApiKeyStore,
+    val selectedModelStore: SelectedModelStore,
 ) {
     val terminalEngine: TerminalEngine = TerminalEngine(TerminalRegistry(terminalRuntimeInfo))
 
     val coreViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
         initializer {
-            CoreViewModel(savedStateHandle = createSavedStateHandle())
+            CoreViewModel(
+                provider = aiProvider,
+                apiKeyStore = apiKeyStore,
+                selectedModelStore = selectedModelStore,
+                savedStateHandle = createSavedStateHandle(),
+            )
+        }
+    }
+
+    val systemsViewModelFactory: ViewModelProvider.Factory = viewModelFactory {
+        initializer {
+            SystemsViewModel(
+                provider = aiProvider,
+                apiKeyStore = apiKeyStore,
+                selectedModelStore = selectedModelStore,
+            )
         }
     }
 
@@ -53,7 +77,13 @@ class OracleAppContainer(
                     @Suppress("DEPRECATION") packageInfo.versionCode
                 },
             )
-            return OracleAppContainer(runtime)
+            val settingsStore = AndroidAiSettingsStore(context.applicationContext)
+            return OracleAppContainer(
+                terminalRuntimeInfo = runtime,
+                aiProvider = OpenRouterProvider(),
+                apiKeyStore = settingsStore,
+                selectedModelStore = settingsStore,
+            )
         }
     }
 }

@@ -6,6 +6,9 @@ import androidx.lifecycle.ViewModelProvider
 import com.yahyasleem.oracle.domain.terminal.TerminalRuntimeInfo
 import com.yahyasleem.oracle.domain.terminal.TerminalTranscriptEntry
 import com.yahyasleem.oracle.domain.terminal.TerminalUiState
+import com.yahyasleem.oracle.ai.FakeAiProvider
+import com.yahyasleem.oracle.ai.InMemoryApiKeyStore
+import com.yahyasleem.oracle.ai.InMemorySelectedModelStore
 import com.yahyasleem.oracle.feature.screens.TerminalViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -23,9 +26,16 @@ class OracleAppContainerTest {
         versionCode = 7,
     )
 
+    private fun testContainer() = OracleAppContainer(
+        terminalRuntimeInfo = runtime,
+        aiProvider = FakeAiProvider(),
+        apiKeyStore = InMemoryApiKeyStore(),
+        selectedModelStore = InMemorySelectedModelStore(),
+    )
+
     @Test
     fun terminalEngine_isApplicationScopedAndUsesInjectedRuntime() {
-        val container = OracleAppContainer(runtime)
+        val container = testContainer()
 
         val result = container.terminalEngine.submit(TerminalUiState(input = "about"))
         val output = result.transcript
@@ -40,7 +50,7 @@ class OracleAppContainerTest {
 
     @Test
     fun terminalViewModelFactory_createsViewModelWithContainerEngine() {
-        val container = OracleAppContainer(runtime)
+        val container = testContainer()
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         try {
             val viewModel = ViewModelProvider(
@@ -68,7 +78,7 @@ class OracleAppContainerTest {
 
     @Test
     fun terminalViewModelFactory_restoresStateThroughSavedStateHandle() {
-        val container = OracleAppContainer(runtime)
+        val container = testContainer()
         val originalController = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val original = ViewModelProvider(
             originalController.get(),

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy (API 26-30) backup rules: the encrypted API-key preferences file
+     must never leave the device via backup. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="oracle_ai_secure_prefs.xml" />
+</full-backup-content>
