@@ -20,6 +20,7 @@ unmerged draft.
   - `204d69734f40b01d6df46e7567c1ae93f8870f64` — `test(ui): repair Compose test APIs and strengthen UI coverage`
   - `ae6bdf30348bea2cc739d896e83911ea500c407b` — `fix(text): make Core and Terminal truncation grapheme-safe`
   - `6df765e34720f53930bf3572ff95150d8e664022` — `ci: run checks for PRs targeting the Phase 1 feature branch`
+  - `348477d23f016e7f4f94d0ff2fa7b2a258a24f3d` — `fix(text): stop regional indicators grouping ordinary text` (Unicode boundary correction: regional indicators now consume a following code point only when it is also a regional indicator; Hangul Jamo grouping restricted to GB6–GB8 syllable rules; virama linkage restricted to a plausible same-block Indic context)
 - **Documentation closure:** this report plus coordination-document updates in a
   following documentation-only commit on the implementation branch; its SHA and
   CI result are reported in the completion handoff (a commit cannot record its
@@ -107,12 +108,15 @@ Decision: replaced `BreakIterator` with the deterministic, dependency-free
 `domain/terminal/TextTruncation.kt` (shared with Terminal, section 4). It is
 a conservative subset of UAX #29 extended grapheme clusters — combining,
 spacing and enclosing marks; variation selectors; emoji modifiers; tag
-characters; ZWJ sequences; regional-indicator pairs; Hangul Jamo syllables;
-virama-linked Indic conjuncts (explicit linker set, because
+characters; ZWJ sequences; regional-indicator pairs (an indicator pairs only
+with a following indicator, never with ordinary text); Hangul Jamo syllables
+(GB6–GB8 rules only, never grouped with ordinary text); virama-linked Indic
+conjuncts (explicit linker set plus a same-block letter context check, because
 `Character.getCombiningClass` is unavailable on Android); selected prepend
 characters; CRLF — and it **drops isolated surrogates instead of ever
 emitting them**. Trade-off: it is not a complete UAX #29 implementation
-(e.g. only a subset of prepend characters and virama linkers), and it may
+(e.g. only a subset of prepend characters and virama linkers, and the
+virama consonant check is a same-block letter approximation), and it may
 drop a whole cluster at the boundary where a full implementation might keep
 part of it; that only ever shortens a capped field, never splits a cluster,
 exceeds the limit, or emits malformed UTF-16. No heavyweight dependency
@@ -125,6 +129,11 @@ fitting and straddling; ZWJ family emoji fitting and straddling;
 regional-indicator flags; skin-tone and variation-selector clusters
 (small-limit helper tests); CRLF; Hangul Jamo syllables; a Devanagari
 virama conjunct; unpaired surrogates within the limit and at the limit;
+regional-indicator regressions (indicator + ordinary ASCII kept separate, flag
+pair kept whole with following text, limits inside a pair dropping the whole
+flag, three indicators pairing as pair + single, and a limit/well-formedness
+sweep) and Hangul/virama guard tests (Jamo not grouped with ordinary text,
+virama not grouping ordinary neighbours, genuine conjuncts still whole).
 restoration of oversized drafts (ASCII and emoji) and of an exactly-at-limit
 draft.
 
@@ -187,13 +196,14 @@ for `6df765e` below.
 
 ## 6. Exact files changed by this repair
 
-Implementation commits (`bbdb166..6df765e`):
+Implementation commits (`bbdb166..348477d`):
 
 | Commit | Files |
 |---|---|
 | `204d697` | `app/src/test/kotlin/com/yahyasleem/oracle/OracleComposeUiTest.kt` |
 | `ae6bdf3` | `app/src/main/kotlin/com/yahyasleem/oracle/domain/terminal/TextTruncation.kt` (new), `…/domain/terminal/Terminal.kt`, `…/domain/terminal/TerminalSavedState.kt`, `…/domain/terminal/TerminalState.kt`, `…/feature/screens/CoreViewModel.kt`, `…/feature/screens/CoreScreen.kt`, `app/src/test/kotlin/com/yahyasleem/oracle/domain/terminal/TerminalTest.kt`, `…/feature/screens/CoreViewModelTest.kt`, `…/feature/screens/TerminalViewModelTest.kt` |
 | `6df765e` | `.github/workflows/android-ci.yml` |
+| `348477d` | `app/src/main/kotlin/com/yahyasleem/oracle/domain/terminal/TextTruncation.kt`, `app/src/test/kotlin/com/yahyasleem/oracle/domain/terminal/TerminalTest.kt`, `app/src/test/kotlin/com/yahyasleem/oracle/feature/screens/CoreViewModelTest.kt` |
 
 Documentation changes (following commit): this report,
 `PROJECT_STATUS.md`, `TASKS.md`, `AGENT_HANDOFF.md`, `README.md` (PR-branch
@@ -201,11 +211,11 @@ status only; the target branch and `main` are untouched).
 
 ## 7. Verification results
 
-Local (Android Docker image `cimg/android:2024.11.1`, against `6df765e`):
+Local (Android Docker image `cimg/android:2024.11.1`, against `348477d`):
 
-- `./gradlew testDebugUnitTest` — **passed: 70 tests, 0 failures, 0 errors,
+- `./gradlew testDebugUnitTest` — **passed: 77 tests, 0 failures, 0 errors,
   0 skipped** (FoundationSmoke 2, OracleComposeUiTest 3, DesignTokens 6,
-  AppContainer 3, TerminalParser 21, CoreViewModel 20, TerminalViewModel 14,
+  AppContainer 3, TerminalParser 26, CoreViewModel 22, TerminalViewModel 14,
   Navigation 1).
 - `./gradlew lint` — **passed: 0 errors, 30 warnings** (21 Gradle
   dependency-update notices incl. the 6 from the PR branch’s ui-test
@@ -214,7 +224,7 @@ Local (Android Docker image `cimg/android:2024.11.1`, against `6df765e`):
   warning initially introduced by this repair’s `CoreScreenContent`
   signature was fixed by parameter reordering, hence 30 rather than 31.
 - `./gradlew assembleDebug` — **passed**; local APK 10,066,460 bytes,
-  SHA-256 `7a71aca14a48ef8c76517c9cd5bc46d11031e4b190515921060b90772bdb9053`.
+  SHA-256 `4c2dac84e5bfe876fd4cf0f328ab75e49116b8a5b3e819014d2fa1c6ce3aba0a`.
 
 Local-environment note (not a product issue): Robolectric downloads its
 `android-all-instrumented` jars at test time; this workstation’s Docker
@@ -224,7 +234,16 @@ two early full-suite attempts failed only at artifact fetch
 Maven Central into a local cache and the suite then passed deterministically.
 GitHub Actions fetched them normally (below).
 
-CI for exact implementation head `6df765e34720f53930bf3572ff95150d8e664022`:
+CI for exact implementation head `348477d23f016e7f4f94d0ff2fa7b2a258a24f3d`
+(superseding the earlier `6df765e` runs, which also passed):
+
+- **pull_request run** [#51759435671](https://github.com/yahyasleem404/oracle-ai/actions/runs/51759435671)
+  — success. Artifact `oracle-debug-apk` ID `17838740640`, 9,585,116 bytes,
+  digest `sha256:87bd277cb22cedf3a87f5a7e65d402885d542dc611c858433c1f8cce72311079`.
+- **push run** [#51759428241](https://github.com/yahyasleem404/oracle-ai/actions/runs/51759428241)
+  — success. Artifact ID `17838945109`, 9,585,112 bytes.
+
+Earlier CI for `6df765e34720f53930bf3572ff95150d8e664022`:
 
 - **pull_request run** [#51757178684](https://github.com/yahyasleem404/oracle-ai/actions/runs/51757178684)
   — success; job `Test and Debug APK` 4m 9s (unit tests, lint, assemble,
@@ -232,7 +251,7 @@ CI for exact implementation head `6df765e34720f53930bf3572ff95150d8e664022`:
   9,584,224 bytes, digest `sha256:e33c4fcf9bfa75748a12724df9638b3328f7276bbbc9c7213b0eef4570632f7d`.
 - **push run** [#51757173231](https://github.com/yahyasleem404/oracle-ai/actions/runs/51757173231)
   — success; artifact ID `17837067839`, 9,584,223 bytes.
-- PR #2 check rollup for `6df765e`: both checks `SUCCESS`; PR still draft
+- PR #2 check rollup for `348477d`: both checks `SUCCESS`; PR still draft
   and mergeable.
 
 The documentation-only closure commit on this branch triggers the same
@@ -251,7 +270,8 @@ rather than pre-recorded here.
   retention, process death, TalkBack announcement quality, keyboard/focus
   traversal, IME behaviour, visual appearance, or PSS/startup performance.
 - **Unicode:** the hand-rolled cluster subset is not full UAX #29
-  (subset of prepend characters and virama linkers; conservative ZWJ
+  (subset of prepend characters and virama linkers, with virama consonant
+  linkage approximated by a same-block letter check; conservative ZWJ
   grouping). On-device ICU `BreakIterator` was not used and cannot be
   exercised from JVM tests; behaviour that matters (no split clusters, no
   malformed UTF-16, limits honoured) is asserted directly against the
