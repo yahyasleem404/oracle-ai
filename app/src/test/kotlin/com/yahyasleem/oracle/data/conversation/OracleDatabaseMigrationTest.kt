@@ -3,19 +3,19 @@ package com.yahyasleem.oracle.data.conversation
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
-import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
 class OracleDatabaseMigrationTest {
 
     @Test
     fun migration2To3_preservesConversationHistoryAndCreatesEmptyMemoryStore() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
+        val context = RuntimeEnvironment.getApplication()
         val name = "oracle-migration-test.db"
         context.deleteDatabase(name)
         val file = context.getDatabasePath(name)
