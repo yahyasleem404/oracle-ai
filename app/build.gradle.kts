@@ -10,6 +10,14 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
+val oracleKeystorePath = System.getenv("ORACLE_KEYSTORE_PATH")
+val oracleKeystorePassword = System.getenv("ORACLE_KEYSTORE_PASSWORD")
+val oracleKeyAlias = System.getenv("ORACLE_KEY_ALIAS")
+val oracleKeyPassword = System.getenv("ORACLE_KEY_PASSWORD")
+val hasOracleSigning = listOf(
+    oracleKeystorePath, oracleKeystorePassword, oracleKeyAlias, oracleKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.yahyasleem.oracle"
     compileSdk = 35
@@ -22,7 +30,23 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        if (hasOracleSigning) {
+            create("persistentDebug") {
+                storeFile = file(oracleKeystorePath!!)
+                storePassword = oracleKeystorePassword
+                keyAlias = oracleKeyAlias
+                keyPassword = oracleKeyPassword
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            if (hasOracleSigning) {
+                signingConfig = signingConfigs.getByName("persistentDebug")
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
