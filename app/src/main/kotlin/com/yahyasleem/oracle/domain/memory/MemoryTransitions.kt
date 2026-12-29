@@ -29,7 +29,7 @@ object MemoryTransitions {
         category: MemoryCategory,
         atMillis: Long,
     ): MemoryRecord? {
-        if (record.status != MemoryStatus.PENDING || content.isBlank() || atMillis < record.createdAtMillis) {
+        if (record.status != MemoryStatus.PENDING || content.isBlank() || atMillis < record.updatedAtMillis) {
             return null
         }
         return record.copy(
