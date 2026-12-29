@@ -29,7 +29,7 @@ class MemoryRepositoryTest {
 
     @Before
     fun setUp() {
-        val context = RuntimeEnvironment.getApplication<Context>()
+        val context = RuntimeEnvironment.getApplication()
         database = Room.inMemoryDatabaseBuilder(context, OracleDatabase::class.java)
             .allowMainThreadQueries()
             .build()
