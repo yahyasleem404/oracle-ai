@@ -75,6 +75,8 @@ fun SystemsScreen(
         onSelectModel = viewModel::onSelectModel,
         onMemoryDraftChange = viewModel::onMemoryDraftChange,
         onSaveMemory = viewModel::onSaveMemory,
+        onEditMemory = viewModel::onEditMemory,
+        onCancelMemoryEdit = viewModel::onCancelMemoryEdit,
         onApproveMemory = viewModel::onApproveMemory,
         onRejectMemory = viewModel::onRejectMemory,
         onDeleteMemory = viewModel::onDeleteMemory,
@@ -96,6 +98,8 @@ private fun SystemsScreenContent(
     onSelectModel: (String) -> Unit,
     onMemoryDraftChange: (String) -> Unit,
     onSaveMemory: () -> Unit,
+    onEditMemory: (String) -> Unit,
+    onCancelMemoryEdit: () -> Unit,
     onApproveMemory: (String) -> Unit,
     onRejectMemory: (String) -> Unit,
     onDeleteMemory: (String) -> Unit,
@@ -375,7 +379,12 @@ private fun SystemsScreenContent(
                     cursorColor = colors.accent,
                 ),
             )
-            Button(onClick = onSaveMemory, enabled = state.memoryDraft.isNotBlank()) { Text("Save for review") }
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                Button(onClick = onSaveMemory, enabled = state.memoryDraft.isNotBlank()) {
+                    Text(if (state.editingMemoryId == null) "Save for review" else "Save changes")
+                }
+                if (state.editingMemoryId != null) OutlinedButton(onClick = onCancelMemoryEdit) { Text("Cancel") }
+            }
             state.memoryErrorMessage?.let { Text(it, color = colors.error, style = OracleTypography.bodyMedium) }
             if (state.memories.isEmpty()) {
                 Text("No memories saved yet.", style = OracleTypography.bodyMedium, color = colors.textSecondary)
@@ -387,6 +396,7 @@ private fun SystemsScreenContent(
                         RegisterLine("Source", memory.origin.name.lowercase().replace('_', ' '))
                         Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
                             if (memory.status == MemoryStatus.PENDING) {
+                                OutlinedButton(onClick = { onEditMemory(memory.id) }) { Text("Edit") }
                                 Button(onClick = { onApproveMemory(memory.id) }) { Text("Approve") }
                                 OutlinedButton(onClick = { onRejectMemory(memory.id) }) { Text("Reject") }
                             }
@@ -514,6 +524,8 @@ private fun SystemsScreenPreview() {
             onSelectModel = {},
             onMemoryDraftChange = {},
             onSaveMemory = {},
+            onEditMemory = {},
+            onCancelMemoryEdit = {},
             onApproveMemory = {},
             onRejectMemory = {},
             onDeleteMemory = {},
