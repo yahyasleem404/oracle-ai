@@ -453,8 +453,8 @@ class CoreViewModel(
                 appendLine("<approved_memory_data>")
                 records.forEach { memory ->
                     val safeContent = memory.content.take(CORE_MAX_MEMORY_CHARS)
-                        .replace("\\r", " ")
-                        .replace("\\n", " ")
+                        .replace("\r", " ")
+                        .replace("\n", " ")
                     appendLine("- [${memory.category.name}] $safeContent")
                 }
                 append("</approved_memory_data>")
