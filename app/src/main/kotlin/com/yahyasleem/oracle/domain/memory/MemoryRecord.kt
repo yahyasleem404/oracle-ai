@@ -92,7 +92,7 @@ interface MemoryRepository {
 
     suspend fun getById(id: String): MemoryRecord?
 
-    suspend fun observeMemories(query: MemoryQuery = MemoryQuery()): kotlinx.coroutines.flow.Flow<List<MemoryRecord>>
+    fun observeMemories(query: MemoryQuery = MemoryQuery()): kotlinx.coroutines.flow.Flow<List<MemoryRecord>>
 
     suspend fun updatePendingCandidate(
         id: String,
