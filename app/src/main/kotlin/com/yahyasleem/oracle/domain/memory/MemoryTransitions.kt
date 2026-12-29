@@ -6,7 +6,7 @@ package com.yahyasleem.oracle.domain.memory
  */
 object MemoryTransitions {
     fun approve(record: MemoryRecord, atMillis: Long): MemoryRecord? {
-        if (record.status != MemoryStatus.PENDING || atMillis < record.createdAtMillis) return null
+        if (record.status != MemoryStatus.PENDING || atMillis < record.updatedAtMillis) return null
         return record.copy(
             status = MemoryStatus.APPROVED,
             updatedAtMillis = atMillis,
@@ -15,7 +15,7 @@ object MemoryTransitions {
     }
 
     fun reject(record: MemoryRecord, atMillis: Long): MemoryRecord? {
-        if (record.status != MemoryStatus.PENDING || atMillis < record.createdAtMillis) return null
+        if (record.status != MemoryStatus.PENDING || atMillis < record.updatedAtMillis) return null
         return record.copy(
             status = MemoryStatus.REJECTED,
             updatedAtMillis = atMillis,
