@@ -52,6 +52,7 @@ class OracleAppContainer(
                 selectedModelStore = selectedModelStore,
                 conversationRepository = conversationRepository,
                 savedStateHandle = createSavedStateHandle(),
+                approvedMemories = { memoryRepository.retrieveApproved(limit = 20) },
             )
         }
     }
