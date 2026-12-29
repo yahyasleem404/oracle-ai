@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yahyasleem.oracle.R
 import com.yahyasleem.oracle.domain.ai.AiModel
+import com.yahyasleem.oracle.domain.memory.MemoryStatus
 import com.yahyasleem.oracle.ui.designsystem.OracleDisclosure
 import com.yahyasleem.oracle.ui.designsystem.OracleShapes
 import com.yahyasleem.oracle.ui.designsystem.OracleSizes
@@ -72,6 +73,11 @@ fun SystemsScreen(
         onRefreshModels = viewModel::onRefreshModels,
         onModelSearchChange = viewModel::onModelSearchChange,
         onSelectModel = viewModel::onSelectModel,
+        onMemoryDraftChange = viewModel::onMemoryDraftChange,
+        onSaveMemory = viewModel::onSaveMemory,
+        onApproveMemory = viewModel::onApproveMemory,
+        onRejectMemory = viewModel::onRejectMemory,
+        onDeleteMemory = viewModel::onDeleteMemory,
         modifier = modifier,
     )
 }
@@ -88,6 +94,11 @@ private fun SystemsScreenContent(
     onRefreshModels: () -> Unit,
     onModelSearchChange: (String) -> Unit,
     onSelectModel: (String) -> Unit,
+    onMemoryDraftChange: (String) -> Unit,
+    onSaveMemory: () -> Unit,
+    onApproveMemory: (String) -> Unit,
+    onRejectMemory: (String) -> Unit,
+    onDeleteMemory: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = OracleTheme.spacing
@@ -97,6 +108,7 @@ private fun SystemsScreenContent(
     var integrationsExpanded by rememberSaveable { mutableStateOf(false) }
     var appearanceExpanded by rememberSaveable { mutableStateOf(false) }
     var aboutExpanded by rememberSaveable { mutableStateOf(false) }
+    var memoryExpanded by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -153,7 +165,7 @@ private fun SystemsScreenContent(
                 state.selectedModelId ?: stringResource(R.string.ai_not_configured),
             )
             RegisterLine("API key", if (state.hasStoredKey) stringResource(R.string.ai_key_saved) else stringResource(R.string.ai_key_not_saved))
-            RegisterLine("Memory", "Unavailable in this phase")
+            RegisterLine("Memory", "${state.memories.count { it.status == MemoryStatus.APPROVED }} approved · ${state.memories.count { it.status == MemoryStatus.PENDING }} pending")
             RegisterLine("Skills", "Unavailable in this phase")
 
             Text(
@@ -343,6 +355,48 @@ private fun SystemsScreenContent(
         }
 
         OracleDisclosure(
+            title = "Memory",
+            expanded = memoryExpanded,
+            onToggle = { memoryExpanded = toggleSystemsDisclosure(memoryExpanded) },
+        ) {
+            Text("Save a fact or preference. New entries stay pending until you approve them.", style = OracleTypography.bodyMedium, color = colors.textSecondary)
+            OutlinedTextField(
+                value = state.memoryDraft,
+                onValueChange = onMemoryDraftChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Memory") },
+                placeholder = { Text("e.g. I prefer concise explanations") },
+                minLines = 2,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedTextColor = colors.textPrimary,
+                    unfocusedTextColor = colors.textPrimary,
+                    focusedBorderColor = colors.focus,
+                    unfocusedBorderColor = colors.border,
+                    cursorColor = colors.accent,
+                ),
+            )
+            Button(onClick = onSaveMemory, enabled = state.memoryDraft.isNotBlank()) { Text("Save for review") }
+            state.memoryErrorMessage?.let { Text(it, color = colors.error, style = OracleTypography.bodyMedium) }
+            if (state.memories.isEmpty()) {
+                Text("No memories saved yet.", style = OracleTypography.bodyMedium, color = colors.textSecondary)
+            } else {
+                state.memories.forEach { memory ->
+                    ScreenCard(title = memory.status.name.lowercase().replaceFirstChar { it.uppercase() }) {
+                        Text(memory.content, style = OracleTypography.bodyMedium, color = colors.textPrimary)
+                        RegisterLine("Category", memory.category.name.lowercase().replace('_', ' '))
+                        RegisterLine("Source", memory.origin.name.lowercase().replace('_', ' '))
+                        Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                            if (memory.status == MemoryStatus.PENDING) {
+                                Button(onClick = { onApproveMemory(memory.id) }) { Text("Approve") }
+                                OutlinedButton(onClick = { onRejectMemory(memory.id) }) { Text("Reject") }
+                            }
+                            OutlinedButton(onClick = { onDeleteMemory(memory.id) }) { Text("Delete") }
+                        }
+                    }
+                }
+            }
+        }
+        OracleDisclosure(
             title = stringResource(R.string.systems_integrations_title),
             expanded = integrationsExpanded,
             onToggle = { integrationsExpanded = toggleSystemsDisclosure(integrationsExpanded) },
@@ -458,6 +512,11 @@ private fun SystemsScreenPreview() {
             onRefreshModels = {},
             onModelSearchChange = {},
             onSelectModel = {},
+            onMemoryDraftChange = {},
+            onSaveMemory = {},
+            onApproveMemory = {},
+            onRejectMemory = {},
+            onDeleteMemory = {},
         )
     }
 }
