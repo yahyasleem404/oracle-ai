@@ -12,11 +12,14 @@ import com.yahyasleem.oracle.data.ai.AndroidAiSettingsStore
 import com.yahyasleem.oracle.data.ai.OpenRouterProvider
 import com.yahyasleem.oracle.data.conversation.ConversationRepositoryImpl
 import com.yahyasleem.oracle.data.conversation.MIGRATION_1_2
+import com.yahyasleem.oracle.data.conversation.MIGRATION_2_3
+import com.yahyasleem.oracle.data.memory.MemoryRepositoryImpl
 import com.yahyasleem.oracle.data.conversation.OracleDatabase
 import com.yahyasleem.oracle.domain.ai.AiProvider
 import com.yahyasleem.oracle.domain.ai.ApiKeyStore
 import com.yahyasleem.oracle.domain.ai.SelectedModelStore
 import com.yahyasleem.oracle.domain.conversation.ConversationRepository
+import com.yahyasleem.oracle.domain.memory.MemoryRepository
 import com.yahyasleem.oracle.domain.terminal.TerminalEngine
 import com.yahyasleem.oracle.domain.terminal.TerminalRegistry
 import com.yahyasleem.oracle.domain.terminal.TerminalRuntimeInfo
@@ -37,6 +40,7 @@ class OracleAppContainer(
     val apiKeyStore: ApiKeyStore,
     val selectedModelStore: SelectedModelStore,
     val conversationRepository: ConversationRepository,
+    val memoryRepository: MemoryRepository,
 ) {
     val terminalEngine: TerminalEngine = TerminalEngine(TerminalRegistry(terminalRuntimeInfo))
 
@@ -90,7 +94,7 @@ class OracleAppContainer(
                 OracleDatabase::class.java,
                 OracleDatabase.DATABASE_NAME,
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
             return OracleAppContainer(
                 terminalRuntimeInfo = runtime,
@@ -98,6 +102,7 @@ class OracleAppContainer(
                 apiKeyStore = settingsStore,
                 selectedModelStore = settingsStore,
                 conversationRepository = ConversationRepositoryImpl(database.conversationDao()),
+                memoryRepository = MemoryRepositoryImpl(database.memoryDao()),
             )
         }
     }
