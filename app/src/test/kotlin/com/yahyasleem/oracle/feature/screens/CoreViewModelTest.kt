@@ -53,6 +53,7 @@ class CoreViewModelTest {
         selectedModelStore: InMemorySelectedModelStore = InMemorySelectedModelStore(),
         conversationRepository: FakeConversationRepository = FakeConversationRepository(),
         approvedMemories: suspend () -> List<MemoryRecord> = { emptyList() },
+        saveMemoryCandidate: suspend (String, MemoryCategory, String, String) -> Unit = { _, _, _, _ -> },
     ): CoreViewModel = CoreViewModel(
         provider = provider,
         apiKeyStore = apiKeyStore,
@@ -60,6 +61,7 @@ class CoreViewModelTest {
         conversationRepository = conversationRepository,
         savedStateHandle = savedStateHandle,
         approvedMemories = approvedMemories,
+        saveMemoryCandidate = saveMemoryCandidate,
     )
 
     private fun configuredViewModel(
@@ -209,6 +211,32 @@ class CoreViewModelTest {
         assertEquals("test/model-a", request.modelId)
         assertEquals(1, request.messages.size)
         assertEquals("Say hello", request.messages.single().content)
+    }
+
+    @Test
+    fun onSend_explicitRememberRequestCreatesPendingPreferenceCandidate() = runTest {
+        val provider = FakeAiProvider()
+        val captured = mutableListOf<Triple<String, MemoryCategory, Pair<String, String>>>()
+        val repository = FakeConversationRepository()
+        val viewModel = createViewModel(
+            provider = provider,
+            apiKeyStore = InMemoryApiKeyStore("test-key-value"),
+            selectedModelStore = InMemorySelectedModelStore("test/model-a"),
+            conversationRepository = repository,
+            saveMemoryCandidate = { content, category, conversationId, messageId ->
+                captured += Triple(content, category, conversationId to messageId)
+            },
+        )
+        viewModel.onDraftChange("I need you to remember that I love metal and green tea")
+
+        viewModel.onSend()
+        advanceUntilIdle()
+
+        val candidate = captured.single()
+        assertEquals("I love metal and green tea", candidate.first)
+        assertEquals(MemoryCategory.PREFERENCE, candidate.second)
+        assertEquals(viewModel.uiState.value.conversationId, candidate.third.first)
+        assertTrue(candidate.third.second.isNotBlank())
     }
 
     @Test

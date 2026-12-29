@@ -15,6 +15,7 @@ import com.yahyasleem.oracle.domain.conversation.Conversation
 import com.yahyasleem.oracle.domain.conversation.ConversationRepository
 import com.yahyasleem.oracle.domain.conversation.ConversationSearchResult
 import com.yahyasleem.oracle.domain.conversation.MessageStatus
+import com.yahyasleem.oracle.domain.memory.MemoryCategory
 import com.yahyasleem.oracle.domain.memory.MemoryRecord
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -95,6 +96,7 @@ class CoreViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val clock: () -> Long = { System.currentTimeMillis() },
     private val approvedMemories: suspend () -> List<MemoryRecord> = { emptyList() },
+    private val saveMemoryCandidate: suspend (String, MemoryCategory, String, String) -> Unit = { _, _, _, _ -> },
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
         CoreUiState(
@@ -190,6 +192,7 @@ class CoreViewModel(
             // message before any provider request begins.
             val conversationId = ensureConversationId()
             val savedUserMessage = conversationRepository.saveUserMessage(conversationId, text)
+            captureExplicitMemory(text, conversationId, savedUserMessage.id)
             // The first user message may have derived the conversation title.
             val refreshedTitle = conversationRepository.getConversation(conversationId)?.title
             if (refreshedTitle != null) {
@@ -430,6 +433,33 @@ class CoreViewModel(
             }
         }
         return _uiState.value.conversationId ?: created.id
+    }
+
+    /**
+     * Explicit remember requests are captured as pending user-submitted memories.
+     * They remain excluded from model context until the user approves them in Systems.
+     * Ordinary chat text is never silently promoted to long-term memory.
+     */
+    private suspend fun captureExplicitMemory(
+        userText: String,
+        conversationId: String,
+        sourceMessageId: String,
+    ) {
+        val match = EXPLICIT_MEMORY_PATTERN.find(userText) ?: return
+        val content = match.groupValues[1].trim().trimEnd('.', '!', '?')
+        if (content.isBlank()) return
+        val category = if (PREFERENCE_CUE_PATTERN.containsMatchIn(content)) {
+            MemoryCategory.PREFERENCE
+        } else {
+            MemoryCategory.OTHER
+        }
+        try {
+            saveMemoryCandidate(content, category, conversationId, sourceMessageId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Memory capture is best-effort and must never make chat unavailable.
+        }
     }
 
     private suspend fun completedHistory(conversationId: String): List<ChatMessage> {
@@ -677,6 +707,8 @@ class CoreViewModel(
     )
 
     private companion object {
+        val EXPLICIT_MEMORY_PATTERN = Regex("""(?is)\\b(?:remember\\s+that|remember\\s*:|don.t\\s+forget(?:\\s+that)?)\\s*(.+?)\\s*[.!?]*$""")
+        val PREFERENCE_CUE_PATTERN = Regex("""(?i)\\b(love|like|prefer|favorite|favourite|enjoy|hate|dislike)\\b""")
         const val KEY_DRAFT = "core_draft"
     }
 }

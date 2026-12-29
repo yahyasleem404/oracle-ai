@@ -53,6 +53,15 @@ class OracleAppContainer(
                 conversationRepository = conversationRepository,
                 savedStateHandle = createSavedStateHandle(),
                 approvedMemories = { memoryRepository.retrieveApproved(limit = 20) },
+                saveMemoryCandidate = { content, category, conversationId, messageId ->
+                    memoryRepository.saveCandidate(
+                        content = content,
+                        category = category,
+                        origin = com.yahyasleem.oracle.domain.memory.MemoryOrigin.USER_SUBMITTED,
+                        sourceConversationId = conversationId,
+                        sourceMessageId = messageId,
+                    )
+                },
             )
         }
     }
