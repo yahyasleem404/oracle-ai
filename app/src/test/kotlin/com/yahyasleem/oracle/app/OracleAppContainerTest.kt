@@ -36,7 +36,7 @@ class OracleAppContainerTest {
         selectedModelStore = InMemorySelectedModelStore(),
         conversationRepository = FakeConversationRepository(),
         memoryRepository = object : MemoryRepository {
-            override suspend fun saveCandidate(content: String, category: MemoryCategory, origin: MemoryOrigin, sourceConversationId: String?, sourceMessageId: String) = error("unused")
+            override suspend fun saveCandidate(content: String, category: MemoryCategory, origin: MemoryOrigin, sourceConversationId: String?, sourceMessageId: String? = error("unused")
             override suspend fun getById(id: String): MemoryRecord? = null
             override fun observeMemories(query: MemoryQuery) = flowOf(emptyList<MemoryRecord>())
             override suspend fun updatePendingCandidate(id: String, content: String, category: MemoryCategory): MemoryRecord? = null
