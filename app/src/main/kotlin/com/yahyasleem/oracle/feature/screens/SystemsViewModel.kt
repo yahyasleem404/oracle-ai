@@ -38,6 +38,7 @@ data class SystemsUiState(
     val selectedModelId: String? = null,
     val memories: List<MemoryRecord> = emptyList(),
     val memoryDraft: String = "",
+    val editingMemoryId: String? = null,
     val memoryErrorMessage: String? = null,
 )
 
@@ -189,6 +190,16 @@ class SystemsViewModel(
         _uiState.update { it.copy(selectedModelId = modelId) }
     }
 
+    fun onEditMemory(id: String) {
+        val record = _uiState.value.memories.firstOrNull { it.id == id } ?: return
+        if (record.status != com.yahyasleem.oracle.domain.memory.MemoryStatus.PENDING) return
+        _uiState.update { it.copy(memoryDraft = record.content, editingMemoryId = id, memoryErrorMessage = null) }
+    }
+
+    fun onCancelMemoryEdit() {
+        _uiState.update { it.copy(memoryDraft = "", editingMemoryId = null, memoryErrorMessage = null) }
+    }
+
     fun onMemoryDraftChange(value: String) {
         _uiState.update { it.copy(memoryDraft = value.take(1000), memoryErrorMessage = null) }
     }
@@ -202,8 +213,13 @@ class SystemsViewModel(
         }
         viewModelScope.launch {
             try {
-                repository.saveCandidate(content, MemoryCategory.OTHER, MemoryOrigin.USER_SUBMITTED)
-                _uiState.update { it.copy(memoryDraft = "", memoryErrorMessage = null) }
+                val editingId = _uiState.value.editingMemoryId
+                if (editingId == null) {
+                    repository.saveCandidate(content, MemoryCategory.OTHER, MemoryOrigin.USER_SUBMITTED)
+                } else {
+                    repository.updatePendingCandidate(editingId, content, MemoryCategory.OTHER)
+                }
+                _uiState.update { it.copy(memoryDraft = "", editingMemoryId = null, memoryErrorMessage = null) }
             } catch (_: Exception) {
                 _uiState.update { it.copy(memoryErrorMessage = "Couldn't save this memory. Try again.") }
             }
