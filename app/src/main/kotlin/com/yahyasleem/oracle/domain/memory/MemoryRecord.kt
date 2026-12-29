@@ -106,6 +106,9 @@ interface MemoryRepository {
 
     suspend fun delete(id: String): Boolean
 
+    /** Returns every memory record for a complete user-requested export. */
+    suspend fun getAllMemories(): List<MemoryRecord>
+
     /** Returns approved memories only, ordered by most recently updated first. */
     suspend fun retrieveApproved(limit: Int = DEFAULT_MEMORY_QUERY_LIMIT): List<MemoryRecord>
 }

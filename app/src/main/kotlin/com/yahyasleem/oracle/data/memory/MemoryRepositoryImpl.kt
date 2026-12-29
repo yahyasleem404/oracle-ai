@@ -88,6 +88,9 @@ class MemoryRepositoryImpl(
 
     override suspend fun delete(id: String): Boolean = dao.delete(id) == 1
 
+    override suspend fun getAllMemories(): List<MemoryRecord> =
+        dao.getAllMemories().map { it.toDomain() }
+
     override suspend fun retrieveApproved(limit: Int): List<MemoryRecord> {
         require(limit in 1..500) { "Memory retrieval limit must be between 1 and 500." }
         return dao.retrieveApproved(limit).map { it.toDomain() }

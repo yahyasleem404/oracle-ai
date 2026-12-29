@@ -92,6 +92,27 @@ class MemoryRepositoryTest {
     }
 
     @Test
+    fun exportQueryReturnsAllStatusesBeyondTheReviewLimitAndReflectsDeletion() = runBlocking {
+        repeat(501) { index ->
+            repository.saveCandidate(
+                content = "Memory $index",
+                category = MemoryCategory.OTHER,
+                origin = MemoryOrigin.USER_SUBMITTED,
+            )
+        }
+        val first = repository.getAllMemories()
+        assertEquals(501, first.size)
+        assertTrue(first.all { it.status == MemoryStatus.PENDING })
+
+        val target = first.first()
+        assertTrue(repository.approve(target.id, now + 1) != null)
+        assertEquals(501, repository.getAllMemories().size)
+        assertTrue(repository.delete(target.id))
+        assertEquals(500, repository.getAllMemories().size)
+        assertNull(repository.getById(target.id))
+    }
+
+    @Test
     fun blankCandidatesAndEditsAreRejected() = runBlocking {
         runCatching {
             repository.saveCandidate("  ", MemoryCategory.OTHER, MemoryOrigin.USER_SUBMITTED)

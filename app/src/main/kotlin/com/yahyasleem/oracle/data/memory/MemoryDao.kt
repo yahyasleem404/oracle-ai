@@ -52,6 +52,9 @@ interface MemoryDao {
     )
     fun observeMemories(status: String?, category: String?, limit: Int): Flow<List<MemoryEntity>>
 
+    @Query("SELECT * FROM memories ORDER BY updatedAtMillis DESC, createdAtMillis DESC, id ASC")
+    suspend fun getAllMemories(): List<MemoryEntity>
+
     @Query(
         """
         SELECT * FROM memories

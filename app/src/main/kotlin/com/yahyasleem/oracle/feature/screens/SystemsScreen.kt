@@ -1,6 +1,8 @@
 package com.yahyasleem.oracle.feature.screens
 
 import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,6 +25,7 @@ import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +42,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.yahyasleem.oracle.R
 import com.yahyasleem.oracle.domain.ai.AiModel
 import com.yahyasleem.oracle.domain.memory.MemoryStatus
@@ -62,6 +68,31 @@ fun SystemsScreen(
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "unknown"
     }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var pendingMemoryExport by remember { mutableStateOf<String?>(null) }
+    var exportStatus by remember { mutableStateOf<String?>(null) }
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        val json = pendingMemoryExport
+        pendingMemoryExport = null
+        if (uri == null) {
+            exportStatus = "Export cancelled."
+        } else if (json != null) {
+            scope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openOutputStream(uri)?.use { output ->
+                            output.write(json.toByteArray(Charsets.UTF_8))
+                        } ?: error("Unable to open the selected destination.")
+                    }
+                    exportStatus = "Memory export saved."
+                } catch (_: Exception) {
+                    exportStatus = "Couldn't save the export. Choose another location and try again."
+                }
+            }
+        }
+    }
     SystemsScreenContent(
         state = state,
         appVersion = appVersion,
@@ -80,6 +111,12 @@ fun SystemsScreen(
         onApproveMemory = viewModel::onApproveMemory,
         onRejectMemory = viewModel::onRejectMemory,
         onDeleteMemory = viewModel::onDeleteMemory,
+        onExportMemories = { viewModel.onPrepareMemoryExport { json ->
+            pendingMemoryExport = json
+            exportStatus = null
+            exportLauncher.launch("oracle-memory-export.json")
+        } },
+        exportStatus = exportStatus,
         modifier = modifier,
     )
 }
@@ -103,6 +140,8 @@ private fun SystemsScreenContent(
     onApproveMemory: (String) -> Unit,
     onRejectMemory: (String) -> Unit,
     onDeleteMemory: (String) -> Unit,
+    onExportMemories: () -> Unit,
+    exportStatus: String?,
     modifier: Modifier = Modifier,
 ) {
     val spacing = OracleTheme.spacing
@@ -385,6 +424,15 @@ private fun SystemsScreenContent(
                 }
                 if (state.editingMemoryId != null) OutlinedButton(onClick = onCancelMemoryEdit) { Text("Cancel") }
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                OutlinedButton(
+                    onClick = onExportMemories,
+                    enabled = state.memories.isNotEmpty() && !state.isExportingMemories,
+                ) {
+                    Text(if (state.isExportingMemories) "Preparing export…" else "Export all memories")
+                }
+            }
+            exportStatus?.let { Text(it, color = colors.accent, style = OracleTypography.bodyMedium) }
             state.memoryErrorMessage?.let { Text(it, color = colors.error, style = OracleTypography.bodyMedium) }
             if (state.memories.isEmpty()) {
                 Text("No memories saved yet.", style = OracleTypography.bodyMedium, color = colors.textSecondary)
@@ -548,6 +596,8 @@ private fun SystemsScreenPreview() {
             onApproveMemory = {},
             onRejectMemory = {},
             onDeleteMemory = {},
+            onExportMemories = {},
+            exportStatus = null,
         )
     }
 }

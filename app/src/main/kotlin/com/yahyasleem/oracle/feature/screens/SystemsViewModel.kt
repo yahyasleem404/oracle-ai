@@ -8,6 +8,7 @@ import com.yahyasleem.oracle.domain.ai.AiProviderException
 import com.yahyasleem.oracle.domain.ai.ApiKeyInfo
 import com.yahyasleem.oracle.domain.ai.ApiKeyStore
 import com.yahyasleem.oracle.domain.ai.SelectedModelStore
+import com.yahyasleem.oracle.data.memory.MemoryExportFormatter
 import com.yahyasleem.oracle.domain.memory.MemoryCategory
 import com.yahyasleem.oracle.domain.memory.MemoryOrigin
 import com.yahyasleem.oracle.domain.memory.MemoryQuery
@@ -40,6 +41,7 @@ data class SystemsUiState(
     val memoryDraft: String = "",
     val editingMemoryId: String? = null,
     val memoryErrorMessage: String? = null,
+    val isExportingMemories: Boolean = false,
 )
 
 class SystemsViewModel(
@@ -235,7 +237,32 @@ class SystemsViewModel(
     }
 
     fun onDeleteMemory(id: String) {
-        viewModelScope.launch { memoryRepository?.delete(id) }
+        viewModelScope.launch {
+            try {
+                memoryRepository?.delete(id)
+            } catch (_: Exception) {
+                _uiState.update { it.copy(memoryErrorMessage = "Couldn't delete this memory. Try again.") }
+            }
+        }
+    }
+
+    /** Prepares a complete, read-only JSON export and returns it to the UI for SAF saving. */
+    fun onPrepareMemoryExport(onReady: (String) -> Unit) {
+        val repository = memoryRepository ?: return
+        if (_uiState.value.isExportingMemories) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isExportingMemories = true, memoryErrorMessage = null) }
+            try {
+                val json = MemoryExportFormatter.toJson(repository.getAllMemories())
+                onReady(json)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _uiState.update { it.copy(memoryErrorMessage = "Couldn't prepare the memory export. Try again.") }
+            } finally {
+                _uiState.update { it.copy(isExportingMemories = false) }
+            }
+        }
     }
     override fun onCleared() {
         modelsJob?.cancel()
