@@ -446,13 +446,13 @@ class CoreViewModel(
         sourceMessageId: String,
     ) {
         val pattern = Regex(
-            """(?is)\\b(?:remember\\s+that|remember\\s*:|don['’]t\\s+forget(?:\\s+that)?)\\s*(.+?)\\s*[.!?]*$"""
+            """(?is)\b(?:remember\s+that|remember\s*:|don['’]t\s+forget(?:\s+that)?)\s*(.+?)\s*[.!?]*$"""
         )
         val match = pattern.find(userText) ?: return
         val content = match.groupValues[1].trim().trimEnd('.', '!', '?')
         if (content.isBlank()) return
         val preferencePattern = Regex(
-            """(?i)\\b(love|like|prefer|favorite|favourite|enjoy|hate|dislike)\\b"""
+            """(?i)\b(love|like|prefer|favorite|favourite|enjoy|hate|dislike)\b"""
         )
         val category = if (preferencePattern.containsMatchIn(content)) {
             MemoryCategory.PREFERENCE
