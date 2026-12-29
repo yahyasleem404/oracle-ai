@@ -8,6 +8,11 @@ import com.yahyasleem.oracle.domain.ai.AiProviderException
 import com.yahyasleem.oracle.domain.ai.ApiKeyInfo
 import com.yahyasleem.oracle.domain.ai.ApiKeyStore
 import com.yahyasleem.oracle.domain.ai.SelectedModelStore
+import com.yahyasleem.oracle.domain.memory.MemoryCategory
+import com.yahyasleem.oracle.domain.memory.MemoryOrigin
+import com.yahyasleem.oracle.domain.memory.MemoryQuery
+import com.yahyasleem.oracle.domain.memory.MemoryRecord
+import com.yahyasleem.oracle.domain.memory.MemoryRepository
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -31,12 +36,16 @@ data class SystemsUiState(
     val modelsErrorMessage: String? = null,
     val modelSearchQuery: String = "",
     val selectedModelId: String? = null,
+    val memories: List<MemoryRecord> = emptyList(),
+    val memoryDraft: String = "",
+    val memoryErrorMessage: String? = null,
 )
 
 class SystemsViewModel(
     private val provider: AiProvider,
     private val apiKeyStore: ApiKeyStore,
     private val selectedModelStore: SelectedModelStore,
+    private val memoryRepository: MemoryRepository? = null,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(
         SystemsUiState(
@@ -52,6 +61,13 @@ class SystemsViewModel(
 
     init {
         loadModels()
+        memoryRepository?.let { repository ->
+            viewModelScope.launch {
+                repository.observeMemories(MemoryQuery(limit = 100)).collect { records ->
+                    _uiState.update { it.copy(memories = records) }
+                }
+            }
+        }
     }
 
     fun onApiKeyInputChange(value: String) {
@@ -173,6 +189,38 @@ class SystemsViewModel(
         _uiState.update { it.copy(selectedModelId = modelId) }
     }
 
+    fun onMemoryDraftChange(value: String) {
+        _uiState.update { it.copy(memoryDraft = value.take(1000), memoryErrorMessage = null) }
+    }
+
+    fun onSaveMemory() {
+        val repository = memoryRepository ?: return
+        val content = _uiState.value.memoryDraft.trim()
+        if (content.isBlank()) {
+            _uiState.update { it.copy(memoryErrorMessage = "Enter a memory first.") }
+            return
+        }
+        viewModelScope.launch {
+            try {
+                repository.saveCandidate(content, MemoryCategory.OTHER, MemoryOrigin.USER_SUBMITTED)
+                _uiState.update { it.copy(memoryDraft = "", memoryErrorMessage = null) }
+            } catch (_: Exception) {
+                _uiState.update { it.copy(memoryErrorMessage = "Couldn't save this memory. Try again.") }
+            }
+        }
+    }
+
+    fun onApproveMemory(id: String) {
+        viewModelScope.launch { memoryRepository?.approve(id, System.currentTimeMillis()) }
+    }
+
+    fun onRejectMemory(id: String) {
+        viewModelScope.launch { memoryRepository?.reject(id, System.currentTimeMillis()) }
+    }
+
+    fun onDeleteMemory(id: String) {
+        viewModelScope.launch { memoryRepository?.delete(id) }
+    }
     override fun onCleared() {
         modelsJob?.cancel()
         validateJob?.cancel()
