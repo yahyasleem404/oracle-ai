@@ -393,7 +393,26 @@ private fun SystemsScreenContent(
                     ScreenCard(title = memory.status.name.lowercase().replaceFirstChar { it.uppercase() }) {
                         Text(memory.content, style = OracleTypography.bodyMedium, color = colors.textPrimary)
                         RegisterLine("Category", memory.category.name.lowercase().replace('_', ' '))
-                        RegisterLine("Source", memory.origin.name.lowercase().replace('_', ' '))
+                        RegisterLine(
+                            "Origin",
+                            when (memory.origin) {
+                                com.yahyasleem.oracle.domain.memory.MemoryOrigin.USER_SUBMITTED -> "Added manually"
+                                com.yahyasleem.oracle.domain.memory.MemoryOrigin.AI_EXTRACTED -> "Suggested from a conversation"
+                            },
+                        )
+                        memory.sourceConversationId?.let { sourceId ->
+                            RegisterLine("Source conversation", sourceId)
+                        }
+                        memory.sourceMessageId?.let { sourceId ->
+                            RegisterLine("Source message", sourceId)
+                        }
+                        RegisterLine(
+                            "Updated",
+                            java.text.DateFormat.getDateTimeInstance(
+                                java.text.DateFormat.MEDIUM,
+                                java.text.DateFormat.SHORT,
+                            ).format(java.util.Date(memory.updatedAtMillis)),
+                        )
                         Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
                             if (memory.status == MemoryStatus.PENDING) {
                                 OutlinedButton(onClick = { onEditMemory(memory.id) }) { Text("Edit") }
