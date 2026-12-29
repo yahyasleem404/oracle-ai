@@ -11,6 +11,8 @@ import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.migration.Migration
+import com.yahyasleem.oracle.data.memory.MemoryDao
+import com.yahyasleem.oracle.data.memory.MemoryEntity
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
@@ -208,12 +210,13 @@ interface ConversationDao {
  * destructive fallback is configured anywhere.
  */
 @Database(
-    entities = [ConversationEntity::class, MessageEntity::class],
-    version = 2,
+    entities = [ConversationEntity::class, MessageEntity::class, MemoryEntity::class],
+    version = 3,
     exportSchema = true,
 )
 abstract class OracleDatabase : RoomDatabase() {
     abstract fun conversationDao(): ConversationDao
+    abstract fun memoryDao(): MemoryDao
 
     companion object {
         const val DATABASE_NAME = "oracle-conversations.db"
@@ -225,6 +228,38 @@ val MIGRATION_1_2: Migration = object : Migration(1, 2) {
         db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_messages_conversationId_createdAtMillis_id` " +
                 "ON `messages` (`conversationId`, `createdAtMillis`, `id`)",
+        )
+    }
+}
+
+
+/** Adds user-governed long-term memory without altering existing conversations. */
+val MIGRATION_2_3: Migration = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS memories (
+                id TEXT NOT NULL,
+                content TEXT NOT NULL,
+                category TEXT NOT NULL,
+                origin TEXT NOT NULL,
+                status TEXT NOT NULL,
+                createdAtMillis INTEGER NOT NULL,
+                updatedAtMillis INTEGER NOT NULL,
+                sourceConversationId TEXT,
+                sourceMessageId TEXT,
+                approvedAtMillis INTEGER,
+                PRIMARY KEY(id)
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_memories_status_updatedAtMillis " +
+                "ON memories (status, updatedAtMillis)",
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_memories_category_status " +
+                "ON memories (category, status)",
         )
     }
 }
