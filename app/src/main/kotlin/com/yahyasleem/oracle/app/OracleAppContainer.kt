@@ -63,6 +63,7 @@ class OracleAppContainer(
                 provider = aiProvider,
                 apiKeyStore = apiKeyStore,
                 selectedModelStore = selectedModelStore,
+                memoryRepository = memoryRepository,
             )
         }
     }
