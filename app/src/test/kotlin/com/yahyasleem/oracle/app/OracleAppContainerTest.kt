@@ -11,6 +11,8 @@ import com.yahyasleem.oracle.ai.FakeConversationRepository
 import com.yahyasleem.oracle.ai.InMemoryApiKeyStore
 import com.yahyasleem.oracle.ai.InMemorySelectedModelStore
 import com.yahyasleem.oracle.feature.screens.TerminalViewModel
+import com.yahyasleem.oracle.domain.memory.*
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -33,6 +35,16 @@ class OracleAppContainerTest {
         apiKeyStore = InMemoryApiKeyStore(),
         selectedModelStore = InMemorySelectedModelStore(),
         conversationRepository = FakeConversationRepository(),
+        memoryRepository = object : MemoryRepository {
+            override suspend fun saveCandidate(content: String, category: MemoryCategory, origin: MemoryOrigin, sourceConversationId: String?, sourceMessageId: String) = error("unused")
+            override suspend fun getById(id: String): MemoryRecord? = null
+            override fun observeMemories(query: MemoryQuery) = flowOf(emptyList<MemoryRecord>())
+            override suspend fun updatePendingCandidate(id: String, content: String, category: MemoryCategory): MemoryRecord? = null
+            override suspend fun approve(id: String, approvedAtMillis: Long): MemoryRecord? = null
+            override suspend fun reject(id: String, rejectedAtMillis: Long): MemoryRecord? = null
+            override suspend fun delete(id: String) = false
+            override suspend fun retrieveApproved(limit: Int) = emptyList<MemoryRecord>()
+        },
     )
 
     @Test
