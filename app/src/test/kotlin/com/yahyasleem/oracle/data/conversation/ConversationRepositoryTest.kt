@@ -211,7 +211,7 @@ class ConversationRepositoryTest {
             OracleDatabase::class.java,
             dbName,
         )
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
 
@@ -288,7 +288,7 @@ class ConversationRepositoryTest {
         }
 
         val migrated = Room.databaseBuilder(context, OracleDatabase::class.java, dbName)
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
         try {
