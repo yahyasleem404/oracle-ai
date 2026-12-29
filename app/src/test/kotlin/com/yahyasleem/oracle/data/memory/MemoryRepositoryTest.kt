@@ -79,7 +79,9 @@ class MemoryRepositoryTest {
         assertEquals("Updated preference", edited?.content)
         assertEquals(MemoryCategory.PREFERENCE, edited?.category)
 
-        now += 5
+        now -= 1
+        assertNull(repository.updatePendingCandidate(candidate.id, "stale edit", MemoryCategory.OTHER))
+        now += 6
         val rejected = repository.reject(candidate.id, now)
         assertEquals(MemoryStatus.REJECTED, rejected?.status)
         assertNull(repository.approve(candidate.id, now + 1))
