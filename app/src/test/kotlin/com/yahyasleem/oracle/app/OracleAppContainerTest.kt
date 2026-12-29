@@ -43,6 +43,7 @@ class OracleAppContainerTest {
             override suspend fun approve(id: String, approvedAtMillis: Long): MemoryRecord? = null
             override suspend fun reject(id: String, rejectedAtMillis: Long): MemoryRecord? = null
             override suspend fun delete(id: String) = false
+            override suspend fun getAllMemories() = emptyList<MemoryRecord>()
             override suspend fun retrieveApproved(limit: Int) = emptyList<MemoryRecord>()
         },
     )
