@@ -708,7 +708,7 @@ class CoreViewModel(
 
     private companion object {
         val EXPLICIT_MEMORY_PATTERN = Regex("""(?is)\\b(?:remember\\s+that|remember\\s*:|don.t\\s+forget(?:\\s+that)?)\\s*(.+?)\\s*[.!?]*$""")
-        val PREFERENCE_CUE_PATTERN = Regex("""(?i)\\b(love|like|prefer|favorite|favourite|enjoy|hate|dislike)\\b""")
+        val PREFERENCE_CUE_PATTERN = Regex("""(?i)\b(love|like|prefer|favorite|favourite|enjoy|hate|dislike)\b""")
         const val KEY_DRAFT = "core_draft"
     }
 }
