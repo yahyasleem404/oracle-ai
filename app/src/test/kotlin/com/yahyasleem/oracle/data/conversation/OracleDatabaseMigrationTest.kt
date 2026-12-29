@@ -9,12 +9,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import kotlinx.coroutines.runBlocking
 
 @RunWith(RobolectricTestRunner::class)
 class OracleDatabaseMigrationTest {
 
     @Test
-    fun migration2To3_preservesConversationHistoryAndCreatesEmptyMemoryStore() {
+    fun migration2To3_preservesConversationHistoryAndCreatesEmptyMemoryStore() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val name = "oracle-migration-test.db"
         context.deleteDatabase(name)
